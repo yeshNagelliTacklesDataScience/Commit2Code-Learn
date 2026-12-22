@@ -4,32 +4,26 @@
 
   const C2C = (window.C2C = window.C2C || {});
 
-  // ---------- Small helpers ----------
-  const STORE_PREFIX = "c2c-code-";
+  const Store = C2C.Store;
   const MAX_OUTPUT_CHARS = 100000;
-
-  function storageGet(key) {
-    try { return window.localStorage.getItem(key); } catch (e) { return null; }
-  }
-  function storageSet(key, value) {
-    try { window.localStorage.setItem(key, value); } catch (e) { /* ignore */ }
-  }
-  function storageRemove(key) {
-    try { window.localStorage.removeItem(key); } catch (e) { /* ignore */ }
-  }
-  C2C.storage = { get: storageGet, set: storageSet, remove: storageRemove };
 
   // ---------- Tabs ----------
   // The address looks like #loops or #games/debug/variables. The part before
-  // the first "/" picks the tab; the Game Room reads the rest.
+  // the first "/" picks the tab; each page reads the rest.
   const panels = Array.from(document.querySelectorAll(".tab-panel"));
+  const LESSON_TABS = ["print", "variables", "types", "conditionals", "loops", "playground", "games", "join"];
+  const FULL_PAGES = { home: "home", auth: "auth" }; // these bring their own header
+  // Several addresses can open the same page.
+  const ALIASES = { signup: "auth", login: "auth", forgot: "auth", classes: "class" };
   const tabIds = panels.map((p) => p.id.replace("tab-", ""));
   const tabLinks = Array.from(document.querySelectorAll("[data-tab]"));
   let currentTab = null;
 
   function showTab(hash, scroll) {
     let id = (hash || "").split("/")[0];
+    id = ALIASES[id] || id;
     if (!tabIds.includes(id)) id = tabIds[0];
+    document.body.dataset.layout = FULL_PAGES[id] || (LESSON_TABS.includes(id) ? "lesson" : "app");
     const changed = id !== currentTab;
     currentTab = id;
     panels.forEach((p) => { p.hidden = p.id !== "tab-" + id; });
@@ -46,6 +40,11 @@
       }
     });
     if (scroll && changed) window.scrollTo(0, 0);
+    // Links like #loops/e19 jump to one exercise.
+    const target = document.querySelector('.exercise[data-ex="' + CSS.escape((hash || "").split("/")[1] || "") + '"]');
+    const section = id === "home" && (hash || "").includes("/") && document.getElementById(hash.split("/")[1]);
+    if (target && !target.closest("[hidden]")) target.scrollIntoView();
+    else if (section) section.scrollIntoView();
   }
   window.addEventListener("hashchange", () => showTab(location.hash.slice(1), true));
   showTab(location.hash.slice(1), false);
@@ -71,7 +70,7 @@
     let job = null;
 
     function workerUrl() {
-      const base = new URLSearchParams(location.search).get("pyodide");
+      const base = C2C.isLocal && new URLSearchParams(location.search).get("pyodide"); // for local testing only
       return base ? "py-worker.js?base=" + encodeURIComponent(base) : "py-worker.js";
     }
 
@@ -241,14 +240,14 @@
     const out = ex.querySelector(".output");
     const pre = out.querySelector(".output-text");
     out.hidden = false;
-    out.querySelectorAll(".error-box").forEach((b) => b.remove());
+    out.querySelectorAll(".error-box, .ex-result").forEach((b) => b.remove());
     pre.textContent = "";
     const waiting = document.createElement("span");
     waiting.className = "muted";
     waiting.textContent = Python.isReady() ? "Running…" : "Starting Python… (the first time can take a few seconds)";
     pre.appendChild(waiting);
 
-    const run = { ex, out, pre, printed: false, chars: 0, waiting };
+    const run = { ex, out, pre, printed: false, chars: 0, waiting, code: editor.value, transcript: "" };
     active = run;
     setAllRunButtons(true);
     setRunning(ex, true);
@@ -259,13 +258,18 @@
         if (!text) return;
         clearWaiting(run);
         run.chars += text.length;
+        run.transcript += text;
         pre.appendChild(document.createTextNode(text));
         run.printed = true;
         if (run.chars > MAX_OUTPUT_CHARS) Python.stop("too-much");
       },
       onInput(prompt, reply) {
         clearWaiting(run);
-        addInputBox(pre, prompt, (value) => { run.printed = true; reply(value); });
+        addInputBox(pre, prompt, (value) => {
+          run.printed = true;
+          run.transcript += prompt + value + "\n";
+          reply(value);
+        });
       },
       onDone(error) {
         endExercise(run);
@@ -277,9 +281,11 @@
           note.textContent = "Your program ran, but it didn't print anything. Did you forget print()?";
           pre.appendChild(note);
         }
+        recordRun(run, !error);
       },
       onStopped(reason) {
         endExercise(run);
+        recordRun(run, false);
         const note = document.createElement("span");
         note.className = "muted";
         note.textContent = "\n" + (reason === "too-much"
@@ -287,6 +293,30 @@
           : "Program stopped.");
         pre.appendChild(note);
       },
+    });
+  }
+
+  // Checks a finished run against the task and saves the result.
+  function recordRun(run, ok) {
+    const id = run.ex.dataset.ex;
+    const exercise = C2C.exercise(id);
+    if (!exercise) return; // the playground has no task
+    const editor = run.ex.querySelector("textarea.editor");
+    const done = ok && !!exercise.done({ code: run.code, starter: editor.dataset.starter, out: run.transcript });
+    Store.setCode(id, editor.value);
+    Store.recordRun(id, done);
+    if (!ok) return;
+    const note = document.createElement("p");
+    note.className = done ? "ex-result ex-result-done" : "ex-result";
+    note.textContent = done ? "Done! This one is checked off." : "It runs! To check this one off, finish everything the task asks for.";
+    run.out.appendChild(note);
+  }
+
+  function showDoneMarks() {
+    const progress = Store.progress();
+    document.querySelectorAll(".exercise[data-ex]").forEach((ex) => {
+      const badge = ex.querySelector(".badge");
+      if (badge) badge.classList.toggle("is-done", !!(progress[ex.dataset.ex] || {}).done);
     });
   }
 
@@ -338,15 +368,37 @@
   }
   C2C.enhanceEditor = enhanceEditor;
 
-  function setupSavedEditor(el, saveKey, onRun) {
+  // Shows the saved code again after someone logs in or out, or when newer
+  // code arrives from their account. Never changes a box while it's in use.
+  const savedEditors = [];
+  function refreshEditors(force) {
+    savedEditors.forEach(({ el, id }) => {
+      if (!force && (document.activeElement === el || el.dataset.unsaved)) return;
+      const saved = Store.getCode(id);
+      const value = saved === null ? el.dataset.starter : saved;
+      if (el.value !== value) el.value = value;
+      delete el.dataset.unsaved;
+    });
+    showDoneMarks();
+  }
+  C2C.on("store", (e) => {
+    if (e.switched || e.remote) refreshEditors(!!e.switched);
+    else if (e.run) showDoneMarks();
+  });
+
+  function setupSavedEditor(el, id, onRun) {
     const starter = el.value;
     el.dataset.starter = starter;
-    const saved = storageGet(saveKey);
-    if (saved !== null) el.value = saved;
+    savedEditors.push({ el: el, id: id });
     let timer = null;
     el.addEventListener("input", () => {
       clearTimeout(timer);
-      timer = setTimeout(() => storageSet(saveKey, el.value), 300);
+      el.dataset.unsaved = "1";
+      timer = setTimeout(() => {
+        if (!el.dataset.unsaved) return; // the account changed in the meantime
+        delete el.dataset.unsaved;
+        Store.setCode(id, el.value);
+      }, 300);
     });
     enhanceEditor(el, onRun);
   }
@@ -354,8 +406,7 @@
   document.querySelectorAll(".exercise").forEach((ex) => {
     const id = ex.dataset.ex;
     const editor = ex.querySelector("textarea.editor");
-    const saveKey = STORE_PREFIX + id;
-    setupSavedEditor(editor, saveKey, () => runExercise(ex));
+    setupSavedEditor(editor, id, () => runExercise(ex));
 
     ex.querySelector(".btn-run").addEventListener("click", () => runExercise(ex));
     ex.querySelector(".btn-stop").addEventListener("click", () => Python.stop("stopped"));
@@ -374,7 +425,7 @@
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
         editor.value = editor.dataset.starter;
-        storageRemove(saveKey);
+        Store.setCode(id, editor.value);
         editor.focus();
       });
     }
@@ -393,6 +444,8 @@
       });
     }
   });
+
+  refreshEditors(true);
 
   Python.start();
 })();

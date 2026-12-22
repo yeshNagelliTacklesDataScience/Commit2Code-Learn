@@ -1,0 +1,221 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+    function isOwner() { return signedIn() && request.auth.uid == 'gbN7BQhUOjTK3gDyH3NQju3t3d63'; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    // A real account (not a guest) whose email is verified.
+    function verified() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.auth.token.email_verified == true;
+    }
+    function path(p) { return /databases/$(database)/documents/$(p); }
+    function notBlocked() { return !exists(/databases/$(database)/documents/blocked/$(request.auth.uid)); }
+    function active() { return verified() && notBlocked(); }
+    function isTeacher() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.kind == 'teacher';
+    }
+    function onlyChanged(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+    function validName(n) { return n is string && n.size() >= 1 && n.size() <= 40; }
+    function validCode(c) { return c is string && c.matches('^[A-HJKMNP-Z2-9]{6}$'); }
+    function validUsername(u) { return u is string && u.matches('^[a-z0-9_]{3,20}$'); }
+    function usernamesPath(u) { return /databases/$(database)/documents/usernames/$(u); }
+    function usersPath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    // If the write sets a username, the same write must claim it in /usernames.
+    function claimsUsername(uid) {
+      return !('username' in request.resource.data)
+        || (resource != null && request.resource.data.get('username', null) == resource.data.get('username', null))
+        || (validUsername(request.resource.data.username)
+            && getAfter(usernamesPath(request.resource.data.username)).data.uid == uid);
+    }
+    // A leaderboard entry: only a username, a score and a time.
+    function validEntry(uid, puzzleId) {
+      return puzzleId.matches('^[A-Za-z0-9_-]{1,40}$')
+        && request.resource.data.keys().hasOnly(['username', 'chars', 'at'])
+        && request.resource.data.username == get(usersPath(uid)).data.username
+        && request.resource.data.chars is int
+        && request.resource.data.chars >= 1 && request.resource.data.chars <= 5000
+        && request.resource.data.at == request.time
+        && (resource == null || request.resource.data.chars <= resource.data.chars);
+    }
+
+    // ---------- accounts ----------
+    match /users/{uid} {
+      allow get: if isSelf(uid) || isOwner();
+      allow list: if isOwner();                       // admin counts and email lookup
+      allow create: if isSelf(uid) && active()
+        && request.resource.data.keys().hasOnly(['kind', 'displayName', 'email', 'createdAt', 'username'])
+        && claimsUsername(uid)
+        && request.resource.data.kind in ['student', 'teacher']
+        && validName(request.resource.data.displayName)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time;
+      allow update: if (isSelf(uid) && active()
+                        && onlyChanged(['displayName', 'username'])
+                        && validName(request.resource.data.displayName)
+                        && claimsUsername(uid))
+                    || (isOwner()                             // change kind, or clear a bad username
+                        && onlyChanged(['kind', 'username'])
+                        && request.resource.data.kind in ['student', 'teacher']
+                        && (!('username' in request.resource.data)
+                            || request.resource.data.username == resource.data.get('username', null)));
+      allow delete: if isOwner();
+    }
+
+    // ---------- progress (owned by the student) ----------
+    match /progress/{uid} {
+      allow read: if isSelf(uid);
+      allow create, update: if isSelf(uid) && active()
+        && request.resource.data.keys().hasOnly(['exercises', 'updatedAt'])
+        && request.resource.data.exercises is map
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isSelf(uid);
+
+      match /code/{exerciseId} {
+        allow read: if isSelf(uid);
+        allow create, update: if isSelf(uid) && active()
+          && exerciseId.matches('^[A-Za-z0-9_-]{1,40}$')
+          && request.resource.data.keys().hasOnly(['code', 'updatedAt'])
+          && request.resource.data.code is string
+          && request.resource.data.code.size() <= 20000
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if isSelf(uid);
+      }
+
+      // Guided projects: current code only, hints opened, completion.
+      match /projects/{projectId} {
+        allow read: if isSelf(uid);
+        allow create, update: if isSelf(uid) && active()
+          && projectId.matches('^[A-Za-z0-9_-]{1,40}$')
+          && request.resource.data.keys().hasOnly(['code', 'hintsOpened', 'complete', 'completedAt', 'updatedAt'])
+          && request.resource.data.code is string
+          && request.resource.data.code.size() <= 50000
+          && request.resource.data.hintsOpened is list
+          && request.resource.data.hintsOpened.size() <= 20
+          && request.resource.data.complete is bool
+          && (resource == null || resource.data.complete == false || request.resource.data.complete == true)
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if isSelf(uid);
+      }
+    }
+
+    // ---------- usernames (public, unique) ----------
+    match /usernames/{name} {
+      allow get: if signedIn();                       // check if a name is free; no listing
+      allow create: if active() && validUsername(name)
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(usersPath(request.auth.uid)).data.username == name;
+      // Released when the account switches to another name, or by the owner.
+      allow delete: if isOwner()
+        || (signedIn() && resource.data.uid == request.auth.uid
+            && getAfter(usersPath(request.auth.uid)).data.get('username', null) != name);
+    }
+
+    // ---------- solo game results (owned by the student) ----------
+    match /gameStats/{uid} {
+      allow read: if isSelf(uid);
+      allow create, update: if isSelf(uid) && active()
+        && request.resource.data.keys().hasOnly(['gauntlet', 'daily', 'golf', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isSelf(uid);
+    }
+
+    // ---------- site-wide Code Golf leaderboard ----------
+    match /golfBoards/{puzzleId}/entries/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isSelf(uid) && active() && validEntry(uid, puzzleId);
+      allow delete: if isSelf(uid) || isOwner();
+    }
+
+    // ---------- classes ----------
+    match /classes/{classId} {
+      function isMember() {
+        return exists(/databases/$(database)/documents/classes/$(classId)/members/$(request.auth.uid));
+      }
+      allow get: if signedIn()
+        && (resource.data.teacherUid == request.auth.uid || isOwner() || isMember());
+      allow list: if signedIn()
+        && (resource.data.teacherUid == request.auth.uid || isOwner());
+      allow create: if active() && isTeacher()
+        && request.resource.data.keys().hasOnly(['name', 'teacherUid', 'joinCode', 'createdAt', 'archived'])
+        && request.resource.data.teacherUid == request.auth.uid
+        && validName(request.resource.data.name)
+        && request.resource.data.archived == false
+        && request.resource.data.createdAt == request.time
+        && validCode(request.resource.data.joinCode)
+        && getAfter(/databases/$(database)/documents/joinCodes/$(request.resource.data.joinCode)).data.classId == classId;
+      allow update: if active()
+        && resource.data.teacherUid == request.auth.uid
+        && onlyChanged(['name', 'joinCode', 'archived'])
+        && validName(request.resource.data.name)
+        && request.resource.data.archived is bool
+        && (request.resource.data.joinCode == resource.data.joinCode
+            || (validCode(request.resource.data.joinCode)
+                && getAfter(/databases/$(database)/documents/joinCodes/$(request.resource.data.joinCode)).data.classId == classId));
+      allow delete: if signedIn() && (resource.data.teacherUid == request.auth.uid || isOwner());
+
+      match /members/{memberUid} {
+        function cls() { return get(/databases/$(database)/documents/classes/$(classId)).data; }
+        allow get: if signedIn()
+          && (request.auth.uid == memberUid || cls().teacherUid == request.auth.uid || isOwner());
+        allow list: if signedIn() && (cls().teacherUid == request.auth.uid || isOwner());
+        // A student joins by presenting the class's current code.
+        allow create: if isSelf(memberUid) && active()
+          && cls().archived == false
+          && request.resource.data.keys().hasOnly(['uid', 'displayName', 'joinCode', 'joinedAt', 'progress', 'updatedAt'])
+          && request.resource.data.uid == memberUid
+          && request.resource.data.joinCode == cls().joinCode
+          && validName(request.resource.data.displayName)
+          && request.resource.data.joinedAt == request.time;
+        // The student keeps their name and progress summary up to date.
+        allow update: if isSelf(memberUid) && active()
+          && onlyChanged(['displayName', 'progress', 'updatedAt'])
+          && validName(request.resource.data.displayName)
+          && request.resource.data.progress is map;
+        // The student leaves, or the teacher removes them.
+        allow delete: if isSelf(memberUid)
+          || (signedIn() && cls().teacherUid == request.auth.uid)
+          || isOwner();
+      }
+    }
+
+    // ---------- class Code Golf leaderboard ----------
+    match /classes/{classId}/golf/{puzzleId}/entries/{uid} {
+      function cls() { return get(/databases/$(database)/documents/classes/$(classId)).data; }
+      function isMember() {
+        return exists(/databases/$(database)/documents/classes/$(classId)/members/$(request.auth.uid));
+      }
+      allow read: if signedIn() && (isMember() || cls().teacherUid == request.auth.uid || isOwner());
+      allow create, update: if isSelf(uid) && active() && isMember() && validEntry(uid, puzzleId);
+      allow delete: if isSelf(uid) || (signedIn() && cls().teacherUid == request.auth.uid) || isOwner();
+    }
+
+    // A student's own memberships, across all classes ("which classes am I in?").
+    match /{anyPath=**}/members/{memberUid} {
+      allow list: if signedIn() && (resource.data.uid == request.auth.uid || isOwner());
+    }
+
+    // ---------- join codes ----------
+    match /joinCodes/{code} {
+      allow get: if active();                         // look up one code; no listing
+      allow create: if active()
+        && validCode(code)
+        && request.resource.data.keys().hasOnly(['classId', 'teacherUid'])
+        && request.resource.data.teacherUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.teacherUid == request.auth.uid;
+    }
+
+    // ---------- blocking (owner only) ----------
+    match /blocked/{uid} {
+      allow get: if isSelf(uid) || isOwner();
+      allow list, write: if isOwner();
+    }
+  }
+}

@@ -3,7 +3,9 @@
 // end a program that never finishes (like an infinite loop).
 
 const params = new URL(self.location.href).searchParams;
-const PYODIDE_BASE = params.get("base") || "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+const isLocal = ["localhost", "127.0.0.1"].includes(self.location.hostname);
+const PYODIDE_BASE = (isLocal && params.get("base")) || // "base" is for local testing only
+  "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
 
 importScripts(PYODIDE_BASE + "pyodide.js");
 

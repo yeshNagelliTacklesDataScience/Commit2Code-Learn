@@ -3,52 +3,183 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Commit2Code Python Lab</title>
-<meta name="description" content="Learn Python with Commit2Code: lessons, practice exercises, and a code playground that runs right in your browser.">
+<title>Commit2Code Learn: Python games and lessons for middle schoolers</title>
+<meta name="description" content="Free Python games your class can play today, plus lessons, practice exercises and a playground that runs right in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@400..800&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
-<link rel="stylesheet" href="styles.css?v=5">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff9f1c'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='26' font-weight='700' text-anchor='middle' fill='%2316213e'%3E%3C/%3E%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&amp;family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="pages.css?v=6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' fill='%23F6F4EF'/%3E%3Crect width='13' height='13' fill='%23F2A93B'/%3E%3Crect x='15' y='15' width='13' height='13' fill='%231C1B19'/%3E%3Crect x='16' y='1' width='11' height='11' fill='none' stroke='%231C1B19' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
 
-<header class="site-header">
-  <a class="brand" href="#print">
-    <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
-    <span class="brand-name">Commit2Code Python Lab</span>
-  </a>
+<header class="site-header"><div class="site-header-in">
+  <a class="brand" href="#home"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><rect width="13" height="13" fill="#F2A93B"></rect><rect x="15" y="15" width="13" height="13" fill="#F6F4EF"></rect><rect x="16" y="1" width="11" height="11" fill="none" stroke="#F6F4EF" stroke-width="2"></rect></svg><span>Commit2Code <span class="brand-light">Learn</span></span></a>
+  <nav id="app-nav" aria-label="Main"></nav>
   <div class="header-right">
     <span id="py-status" class="py-status" data-state="loading" role="status">Loading Python…</span>
-    <a class="btn-pill btn-pill-ghost" href="#playground">Playground</a>
-    <a class="btn-pill" href="#join">Join a game</a>
+    <span id="app-who" class="app-who"></span>
   </div>
-</header>
+</div></header>
+<div id="app-banner" class="app-banner" role="note" hidden></div>
 
 <div class="layout">
 
 <nav class="side-nav" aria-label="Lessons">
   <p class="nav-label">Lessons</p>
-  <a class="tab-link" href="#print" data-tab="print"><span class="tab-week">Week 1</span><span class="tab-name">Print &amp; Input</span></a>
-  <a class="tab-link" href="#variables" data-tab="variables"><span class="tab-week">Week 2</span><span class="tab-name">Variables</span></a>
-  <a class="tab-link" href="#types" data-tab="types"><span class="tab-week">Week 3</span><span class="tab-name">Data Types</span></a>
-  <a class="tab-link" href="#conditionals" data-tab="conditionals"><span class="tab-week">Week 4</span><span class="tab-name">If / Elif / Else</span></a>
-  <a class="tab-link" href="#loops" data-tab="loops"><span class="tab-week">Week 5</span><span class="tab-name">Loops</span></a>
-  <a class="tab-link" href="#playground" data-tab="playground"><span class="tab-week">Free code</span><span class="tab-name">Playground</span></a>
-  <a class="tab-link tab-link-join" href="#join" data-tab="join"><span class="tab-week">Live</span><span class="tab-name">Join a game</span></a>
+  <a class="tab-link" href="#print" data-tab="print"><span class="tab-name">Print &amp; Input</span></a>
+  <a class="tab-link" href="#variables" data-tab="variables"><span class="tab-name">Variables</span></a>
+  <a class="tab-link" href="#types" data-tab="types"><span class="tab-name">Data Types</span></a>
+  <a class="tab-link" href="#conditionals" data-tab="conditionals"><span class="tab-name">If / Elif / Else</span></a>
+  <a class="tab-link" href="#loops" data-tab="loops"><span class="tab-name">Loops</span></a>
+  <a class="tab-link" href="#playground" data-tab="playground"><span class="tab-name">Playground</span></a>
+  <a class="tab-link tab-link-join" href="#join" data-tab="join"><span class="tab-name">Join a game</span></a>
   <p class="nav-label nav-soon-label">More</p>
-  <a class="tab-link" href="#games" data-tab="games"><span class="tab-week">On your own</span><span class="tab-name">Practice games</span></a>
+  <a class="tab-link" href="#solo"><span class="tab-name">Solo games</span></a>
+  <a class="tab-link" href="#games" data-tab="games"><span class="tab-name">Team games</span></a>
   <p class="nav-label nav-soon-label">Coming soon</p>
   <span class="soon">Methods <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
-  <span class="soon">Lists <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+  <span class="soon">Collections <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
 </nav>
 
 <main id="main">
 
-<!-- =================== WEEK 1: PRINT & INPUT =================== -->
-<section class="tab-panel" id="tab-print" aria-labelledby="h-print">
+<!-- =================== LANDING PAGE =================== -->
+<section class="tab-panel" id="tab-home" aria-labelledby="h-home" hidden>
+<header class="home-header">
+  <a class="brand" href="#home"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="13" height="13" fill="#F2A93B"></rect><rect x="15" y="15" width="13" height="13" fill="#1C1B19"></rect><rect x="16" y="1" width="11" height="11" fill="none" stroke="#1C1B19" stroke-width="2"></rect></svg><span>Commit2Code <span class="brand-light">Learn</span></span></a>
+  <nav aria-label="Main">
+    <a class="home-link" href="#home/teachers">For teachers</a>
+    <a class="home-link" href="#home/alone">Play on your own</a>
+    <a class="home-link" href="#join">Join a game</a>
+    <span id="home-account"></span>
+  </nav>
+</header>
+
+<div class="home-hero">
+  <div class="home-hero-text">
+    <h1 id="h-home">Python games your class can play today.</h1>
+    <p class="home-lede">Free coding games and practice for middle schoolers. Put a game on the projector, give students the room code, and they're playing in a minute. Nothing to install and nothing to buy.</p>
+    <div class="home-buttons">
+      <a class="btn-amber btn-lg" href="#signup/teacher" data-host-link>Start a game with your class</a>
+      <a class="btn-line btn-lg" href="#signup">I'm a student</a>
+    </div>
+    <p>Just looking? <a class="strong" href="#dashboard">Continue as guest</a>. Your progress stays in this browser.</p>
+  </div>
+  <figure class="projector" aria-label="A live Debug Race on a classroom projector">
+    <div class="projector-rail"></div>
+    <div class="projector-screen">
+      <div class="head-row"><p class="projector-title">Debug Race</p><p>Room code <span class="projector-code">HJK7P</span></p></div>
+      <div class="projector-bug"><span>Print</span>("Hello!")</div>
+      <p class="small">Round 4 of 8. Fix the bug so it prints Hello!</p>
+      <div class="projector-teams">
+        <div><b>Team Byte</b><span class="team-bar"><span class="" style="width:88%"></span></span><b class="num">7</b></div>
+        <div><b>Loop Crew</b><span class="team-bar"><span class="" style="width:75%"></span></span><b class="num">6</b></div>
+        <div><b>Null Squad</b><span class="team-bar"><span class="soft" style="width:50%"></span></span><b class="num">4</b></div>
+        <div><b>Snakes</b><span class="team-bar"><span class="soft" style="width:38%"></span></span><b class="num">3</b></div>
+      </div>
+      <p class="projector-time">2:41 <span>left this round</span></p>
+    </div>
+    <figcaption class="small">A Debug Race on the classroom projector. Students join from their own computers.</figcaption>
+  </figure>
+</div>
+
+<dl class="home-points">
+  <div><dt>Free, start to finish</dt><dd>No purchase order, no sales call, no price per student. Make an account and you're in.</dd></div>
+  <div><dt>No prep</dt><dd>Pick a game and the topics your class knows. The questions are already written.</dd></div>
+  <div><dt>Runs on school computers</dt><dd>Python runs in the browser, so there's nothing for IT to install.</dd></div>
+</dl>
+
+<section class="home-amber" id="teachers"><div class="home-in">
+  <div class="home-split">
+    <h2>Run a game in three steps.</h2>
+    <p>Teams compete on the big screen and every answer is checked by running the code. Each game works with any topic, so you can use the same game all year.</p>
+  </div>
+  <ol class="home-steps">
+    <li><span class="step-n">1</span><b>Make a free teacher account</b><span>Just an email and a password. No approval to wait for.</span></li>
+    <li><span class="step-n">2</span><b>Pick a game and topics</b><span>Choose what your class has covered. The site picks the questions.</span></li>
+    <li><span class="step-n">3</span><b>Students type the room code</b><span>They join from any computer with a browser. Students don't need accounts.</span></li>
+  </ol>
+  <h3>Live games</h3>
+  <div class="home-games">
+    <div><p class="home-game">Debug Race</p><p>Teams race to fix broken code. The site checks each fix the moment it runs.</p><code>Print(&quot;Hello!&quot;)</code></div>
+    <div><p class="home-game">Escape Room</p><p>Predict what the code prints to unlock each door. Easy doors come first.</p><code>print(&quot;ha&quot; * 3)</code></div>
+    <div><p class="home-game">Coding Relay</p><p>One shared editor per team. Add a line, then pass the keyboard on.</p><code>for i in range(3):</code></div>
+  </div>
+</div></section>
+
+<section class="home-in home-solo" id="alone">
+  <div class="home-split">
+    <h2>No class? Play on your own.</h2>
+    <p>Anyone can make a student account, with or without a teacher. Pick the topics you want to work on and play.</p>
+  </div>
+  <div class="home-solo-games">
+    <a href="#solo/gauntlet"><b>Gauntlet</b><span>Questions get harder every level. You have 3 lives. How far can you climb?</span><span class="home-tag">Lives: 3</span></a>
+    <a href="#solo/daily"><b>Daily Challenge</b><span>One new puzzle every day. Solve it to keep your streak going.</span><span class="home-tag">A new puzzle at midnight</span></a>
+    <a href="#solo/golf"><b>Code Golf</b><span>Solve it in as few characters as you can, then see where you rank.</span><span class="home-tag">Par 13</span></a>
+  </div>
+</section>
+
+<section class="home-in home-lessons">
+  <div class="home-split">
+    <h2>Short lessons behind every game.</h2>
+    <p>Each topic has a quick lesson, the bugs people hit most, and practice exercises that check the code. Go in order, or jump to whatever your class is on.</p>
+  </div>
+  <ol>
+    <li><h3><a href="#print">Print &amp; Input</a></h3><p>Make the computer talk, and ask the user questions.</p><p class="count">3 practice exercises</p></li>
+    <li><h3><a href="#variables">Variables</a></h3><p>Store values, change them, and name them well.</p><p class="count">3 practice exercises</p></li>
+    <li><h3><a href="#types">Data Types</a></h3><p>Text, whole numbers, decimals, and switching between them.</p><p class="count">3 practice exercises</p></li>
+    <li><h3><a href="#conditionals">If / Elif / Else</a></h3><p>True and False, and making your program decide.</p><p class="count">3 practice exercises</p></li>
+    <li><h3><a href="#loops">Loops</a></h3><p>Repeat things with for and while, and stop them on time.</p><p class="count">10 practice exercises</p></li>
+    <li><h3>Methods</h3><p>Call built-in actions on a value, like .upper(), .replace() and .split().</p><p class="count">Exercises to come</p></li>
+    <li><h3>Collections</h3><p>Lists, tuples, sets and dictionaries: ways to keep many values together.</p><p class="count">Exercises to come</p></li>
+  </ol>
+</section>
+
+<section class="home-in home-run">
+  <div>
+    <h2>Write it, run it, see what happens.</h2>
+    <p>Every exercise has a code box and a Run button. Stuck? Open a hint. Work saves to the student's account, so they can pick up on any computer.</p>
+  </div>
+  <figure aria-label="The Secret password exercise with its output">
+    <div class="run-head"><b>Secret password</b><span>Run</span></div>
+<pre>guess = input("Password? ")
+<i>if</i> guess == "pineapple":
+    print("Access granted")
+<i>else</i>:
+    print("Nope. Try again.")</pre>
+<pre class="run-out">Password? pineapple
+<b>Access granted</b></pre>
+  </figure>
+</section>
+
+<section class="home-dark"><div class="home-in">
+  <div>
+    <h2>Free for your class. Ready today.</h2>
+    <p>Make a teacher account in a minute and run your first game this period. Students can join your class with a code, or sign up on their own.</p>
+  </div>
+  <div class="home-buttons">
+    <a class="btn-amber btn-lg" href="#signup/teacher">Make a teacher account</a>
+    <a class="btn-line btn-light btn-lg" href="#signup">I'm a student</a>
+  </div>
+</div></section>
+
+<footer class="home-in home-footer"><span>learn.commit2code.org</span><span>Started as the Commit2Code coding club</span></footer>
+</section>
+
+<section class="tab-panel" id="tab-auth" aria-label="Create account or log in" hidden><div id="auth-app"></div></section>
+<section class="tab-panel" id="tab-dashboard" aria-label="Dashboard" hidden><div class="page" id="dashboard-app"></div></section>
+<section class="tab-panel" id="tab-account" aria-label="Your account" hidden><div class="page" id="account-app"></div></section>
+<section class="tab-panel" id="tab-class" aria-label="My classes" hidden><div class="page" id="class-app"></div></section>
+<section class="tab-panel" id="tab-admin" aria-label="Site admin" hidden><div class="page" id="admin-app"></div></section>
+<section class="tab-panel" id="tab-solo" aria-label="Solo games" hidden><div id="solo-app"></div></section>
+
+
+<!-- =================== PRINT & INPUT =================== -->
+<section class="tab-panel" id="tab-print" aria-labelledby="h-print" hidden>
   <div class="hero">
-    <p class="eyebrow">Week 1</p>
+    <p class="eyebrow">Lesson</p>
     <h1 id="h-print">Print &amp; Input</h1>
     <p class="hero-lede">Make the computer show output with print(), and ask the user questions with input().</p>
     <div class="chips"><span class="chip">print()</span><span class="chip">strings</span><span class="chip">input()</span><span class="chip">reading errors</span></div>
@@ -155,10 +286,10 @@ print("Nice to meet you, " + name + "!")</textarea>
   </section>
 </section>
 
-<!-- =================== WEEK 2: VARIABLES =================== -->
+<!-- =================== VARIABLES =================== -->
 <section class="tab-panel" id="tab-variables" aria-labelledby="h-variables" hidden>
   <div class="hero">
-    <p class="eyebrow">Week 2</p>
+    <p class="eyebrow">Lesson</p>
     <h1 id="h-variables">Variables</h1>
     <p class="hero-lede">A variable stores a value so your program can remember it and use it later.</p>
     <div class="chips"><span class="chip">variables</span><span class="chip">values</span><span class="chip">name vs "name"</span><span class="chip">naming rules</span></div>
@@ -284,10 +415,10 @@ print("It ate everyone's " + food + "!")</textarea>
   </section>
 </section>
 
-<!-- =================== WEEK 3: DATA TYPES =================== -->
+<!-- =================== DATA TYPES =================== -->
 <section class="tab-panel" id="tab-types" aria-labelledby="h-types" hidden>
   <div class="hero">
-    <p class="eyebrow">Week 3</p>
+    <p class="eyebrow">Lesson</p>
     <h1 id="h-types">Data Types</h1>
     <p class="hero-lede">Every value has a type. The type decides what you can do with it, like math or joining text.</p>
     <div class="chips"><span class="chip">strings, integers, floats</span><span class="chip">math operators</span><span class="chip">int()</span><span class="chip">str()</span></div>
@@ -405,10 +536,10 @@ print("You have been alive about " + str(age * 365) + " days!")</textarea>
   </section>
 </section>
 
-<!-- =================== WEEK 4: IF / ELIF / ELSE =================== -->
+<!-- =================== IF / ELIF / ELSE =================== -->
 <section class="tab-panel" id="tab-conditionals" aria-labelledby="h-conditionals" hidden>
   <div class="hero">
-    <p class="eyebrow">Week 4</p>
+    <p class="eyebrow">Lesson</p>
     <h1 id="h-conditionals">If / Elif / Else</h1>
     <p class="hero-lede">Teach your program to make decisions. First, meet booleans: values that can only be True or False.</p>
     <div class="chips"><span class="chip">booleans</span><span class="chip">comparisons</span><span class="chip">if / else</span><span class="chip">elif</span><span class="chip">indenting</span></div>
@@ -577,10 +708,10 @@ else:
   </section>
 </section>
 
-<!-- =================== WEEK 5: LOOPS =================== -->
+<!-- =================== LOOPS =================== -->
 <section class="tab-panel" id="tab-loops" aria-labelledby="h-loops" hidden>
   <div class="hero">
-    <p class="eyebrow">Week 5</p>
+    <p class="eyebrow">Lesson</p>
     <h1 id="h-loops">Loops</h1>
     <p class="hero-lede">Make Python repeat things for you. A for loop repeats a set number of times. A while loop repeats until something changes.</p>
     <div class="chips"><span class="chip">for loops</span><span class="chip">range()</span><span class="chip">while loops</span><span class="chip">counters</span><span class="chip">infinite loops</span></div>
@@ -893,8 +1024,8 @@ print("You got it!")</textarea>
 <section class="tab-panel" id="tab-games" aria-labelledby="h-games" hidden>
   <div class="hero hero-orange">
     <p class="eyebrow">Practice</p>
-    <h1 id="h-games">Practice games</h1>
-    <p class="hero-lede">Play these anytime, by yourself or with a team. In class, your teacher will usually run a live game instead: click <a href="#join">Join a game</a>.</p>
+    <h1 id="h-games">Team games</h1>
+    <p class="hero-lede">Play these anytime with a team at one computer, or host a live game for a whole class. Got a room code? <a href="#join">Join a game</a>. On your own? Try the <a href="#solo">solo games</a>.</p>
   </div>
   <div id="games-app">
     <p class="muted-text">Loading games…</p>
@@ -937,7 +1068,7 @@ print("Hello, world!")</textarea>
         </div>
         <div class="output pg-output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
       </article>
-      <p class="pg-note">Your code is saved on this computer while you work. Use <b>Download</b> to keep a copy or move it to another computer. Tip: press <b>Ctrl + Enter</b> to run.</p>
+      <p class="pg-note">Your code saves as you type. Use <b>Download</b> to keep a copy. Tip: press <b>Ctrl + Enter</b> to run.</p>
     </div>
 
     <aside class="quick-ref" aria-label="Quick reference">
@@ -967,12 +1098,17 @@ while count &gt; 0:
 </div>
 
 <footer class="site-footer">
-  <p>Commit2Code Python Lab · Your code runs right here in the browser and is saved only on this computer.</p>
+  <p>Commit2Code Learn. Your code runs right here in the browser. <span id="save-note"></span></p>
 </footer>
 
-<script src="app.js?v=5"></script>
-<script src="game-data.js?v=5"></script>
-<script src="games.js?v=5"></script>
-<script src="live.js?v=5"></script>
+<script src="store.js?v=6"></script>
+<script src="app.js?v=6"></script>
+<script src="game-data.js?v=6"></script>
+<script src="cloud.js?v=6"></script>
+<script src="games.js?v=6"></script>
+<script src="live.js?v=6"></script>
+<script src="pages.js?v=6"></script>
+<script src="admin.js?v=6"></script>
+<script src="solo.js?v=6"></script>
 </body>
 </html>
