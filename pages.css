@@ -37,13 +37,12 @@ input::placeholder, textarea::placeholder { color: #77716a; }
 .tick.on { background: var(--text); }
 
 /* ---------------------------------------------------------- page layouts */
-body:not([data-layout="lesson"]) .side-nav,
 body:not([data-layout="lesson"]) .site-footer,
 body:not([data-layout="lesson"]) .py-status { display: none; }
 body:not([data-layout="lesson"]) .layout { display: block; max-width: none; padding: 0; }
 body[data-layout="home"] .site-header, body[data-layout="auth"] .site-header, body.in-game .site-header,
 body[data-layout="home"] .app-banner, body[data-layout="auth"] .app-banner, body.in-game .app-banner { display: none; }
-.layout { max-width: 1240px; padding: 32px 32px 64px; }
+.layout { max-width: 1240px; padding: 24px 32px 64px; }
 .site-footer { max-width: 1240px; padding: 0 32px 40px; }
 .page { width: 100%; max-width: 1240px; margin: 0 auto; padding: 48px 32px 72px; }
 .page h1 { font-size: 48px; line-height: 1.02; letter-spacing: -0.03em; }
@@ -439,11 +438,10 @@ textarea.solo-editor { display: block; width: 100%; margin-top: 8px; resize: ver
 
 /* --------------------------------------------- small changes to the lessons */
 .hero h1, .section > h2, .section-head h2 { letter-spacing: -0.02em; }
-.ex-result { font-weight: 700; padding: 10px 14px; border-left: 6px solid #a8a196; background: #ece8e0; }
-.ex-result-done { border-color: var(--text); background: var(--orange); }
-.badge.is-done { background: var(--text); color: var(--cream); }
-.badge.is-done::after { content: " ✓"; }
-.exercise { scroll-margin-top: 16px; }
+.ex-verdict { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 12px 14px 12px 20px; background: #ece8e0; }
+.ex-verdict:empty { display: none; }
+.ex-verdict:has(.ex-result-done) { background: var(--orange); }
+.ex-result { font-weight: 700; }
 .btn-ghost:hover { background: #ece8e0; }
 .pg-bar .btn-ghost:hover, .game-bar .btn-ghost:hover, .finish .btn-ghost:hover { background: #3a3731; }
 .hero-lede a { font-weight: 700; }

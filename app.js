@@ -16,7 +16,6 @@
   // Several addresses can open the same page.
   const ALIASES = { signup: "auth", login: "auth", forgot: "auth", classes: "class" };
   const tabIds = panels.map((p) => p.id.replace("tab-", ""));
-  const tabLinks = Array.from(document.querySelectorAll("[data-tab]"));
   let currentTab = null;
 
   function showTab(hash, scroll) {
@@ -27,24 +26,9 @@
     const changed = id !== currentTab;
     currentTab = id;
     panels.forEach((p) => { p.hidden = p.id !== "tab-" + id; });
-    tabLinks.forEach((a) => {
-      if (a.dataset.tab === id) {
-        a.setAttribute("aria-current", "page");
-        // On phones the menu scrolls sideways: keep the current tab in view.
-        const nav = a.closest(".side-nav");
-        if (nav && nav.scrollWidth > nav.clientWidth) {
-          nav.scrollLeft = a.offsetLeft - nav.offsetLeft - 16;
-        }
-      } else {
-        a.removeAttribute("aria-current");
-      }
-    });
     if (scroll && changed) window.scrollTo(0, 0);
-    // Links like #loops/e19 jump to one exercise.
-    const target = document.querySelector('.exercise[data-ex="' + CSS.escape((hash || "").split("/")[1] || "") + '"]');
     const section = id === "home" && (hash || "").includes("/") && document.getElementById(hash.split("/")[1]);
-    if (target && !target.closest("[hidden]")) target.scrollIntoView();
-    else if (section) section.scrollIntoView();
+    if (section) section.scrollIntoView();
   }
   window.addEventListener("hashchange", () => showTab(location.hash.slice(1), true));
   showTab(location.hash.slice(1), false);
@@ -240,7 +224,9 @@
     const out = ex.querySelector(".output");
     const pre = out.querySelector(".output-text");
     out.hidden = false;
-    out.querySelectorAll(".error-box, .ex-result").forEach((b) => b.remove());
+    out.querySelectorAll(".error-box").forEach((b) => b.remove());
+    const verdict = ex.querySelector(".ex-verdict");
+    if (verdict) verdict.replaceChildren();
     pre.textContent = "";
     const waiting = document.createElement("span");
     waiting.className = "muted";
@@ -309,16 +295,11 @@
     const note = document.createElement("p");
     note.className = done ? "ex-result ex-result-done" : "ex-result";
     note.textContent = done ? "Done! This one is checked off." : "It runs! To check this one off, finish everything the task asks for.";
-    run.out.appendChild(note);
+    run.ex.querySelector(".ex-verdict").append(note, ...(done ? [C2C.nextLink(id)] : []));
   }
 
-  function showDoneMarks() {
-    const progress = Store.progress();
-    document.querySelectorAll(".exercise[data-ex]").forEach((ex) => {
-      const badge = ex.querySelector(".badge");
-      if (badge) badge.classList.toggle("is-done", !!(progress[ex.dataset.ex] || {}).done);
-    });
-  }
+  // Stops a program left running when the student moves to something else.
+  C2C.stopExercise = (keep) => { if (active && active.ex.dataset.ex !== keep) Python.stop("left"); };
 
   // ---------- Editors ----------
   function insertText(el, text) {
@@ -379,11 +360,9 @@
       if (el.value !== value) el.value = value;
       delete el.dataset.unsaved;
     });
-    showDoneMarks();
   }
   C2C.on("store", (e) => {
     if (e.switched || e.remote) refreshEditors(!!e.switched);
-    else if (e.run) showDoneMarks();
   });
 
   function setupSavedEditor(el, id, onRun) {

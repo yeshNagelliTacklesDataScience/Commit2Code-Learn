@@ -13,6 +13,7 @@ can use every lesson and game. Live at **learn.commit2code.org**.
 | `pages.css` | The landing page, sign-up, dashboard, class page, admin page, and solo games |
 | `store.js` | The list of exercises, what counts as finishing each one, and the work saved in the browser |
 | `app.js` | Moving between pages, Run/Stop buttons, hints, and Download |
+| `lesson.js` | The lesson page: one exercise at a time, the notes, and the games at the end |
 | `py-worker.js` | Runs the students' Python code (using Pyodide) |
 | `cloud.js` | Accounts, saving work online, classes, and leaderboards (uses Firebase) |
 | `pages.js` | The screens for sign-up, the dashboard, account settings, and teachers' classes |
@@ -80,6 +81,22 @@ Open the site **on one of the club's computers** and run one exercise.
   blocking `cdn.jsdelivr.net`. Ask whoever manages the network to allow that
   address.
 
+## Lessons
+
+A lesson shows one exercise at a time. The numbered boxes at the top jump to any
+exercise, and turn black when it's done. Nothing is locked.
+
+- **Notes** opens the lesson's notes beside the code. They stay open until the
+  student closes them.
+- **Play a game** opens the end of the lesson, where each game is already set to
+  that topic. Finishing the last exercise goes there too.
+- After a Gauntlet run, **Practice this** opens an exercise that matches the last
+  question the student missed.
+
+**Links you can share:** `#loops` opens the next exercise the student hasn't
+finished, `#loops/e15` opens one exercise, and `#loops/notes` shows every note on
+a full page, which works well on a projector.
+
 ## Solo games
 
 Click **Games** at the top. Students pick a game and the topics they want.
@@ -97,8 +114,8 @@ fake one. Clear the username from the admin page if that happens.
 
 ## Team games
 
-Open **Team games** in the sidebar (under **More**). Students can play these
-anytime. In class, live games (below) are the main way to play.
+Click **Games** at the top, then **play a team game** at the bottom of the page.
+Students can play these anytime. In class, live games (below) are the main way to play.
 There are three games, and each one works with any topic or a mix of topics:
 
 - **Debug Race**: teams fix broken code. The site checks each fix automatically.
@@ -173,7 +190,8 @@ spaces for an indent.
 - **Escape Room:** just write the `code`. The site runs it to find the answer.
   Avoid `input()`.
 - **Gauntlet:** `answer` is what the code prints, `wrong` has the other choices, and
-  `tier` is 1 (easy) to 4 (hard).
+  `tier` is 1 (easy) to 4 (hard). `ex` is the exercise to practice after missing it
+  (leave it out if the topic has no lesson yet).
 - **Daily Challenge:** `code` is broken, and `expected` is what the fixed program prints.
 - **Code Golf:** `code` is a long version that works, and `par` is a good score. Don't
   change a puzzle's `id` or its goal later, because leaderboard scores belong to it.
@@ -199,16 +217,19 @@ new version. The live site updates in a minute or two.
 
 **If you change any `.css` or `.js` file,** also bump
 the version number where `index.html` loads it (for example, change
-`games.js?v=6` to `games.js?v=7`) and upload `index.html` too. Otherwise browsers
+`games.js?v=7` to `games.js?v=8`) and upload `index.html` too. Otherwise browsers
 can keep the old copy for up to 10 minutes and the page may not load correctly.
 
-Each tab is a `<section class="tab-panel">` in `index.html`, and each exercise is
-an `<article class="exercise">`. To add a new tab, copy an existing section, give
-it a new `id` (like `tab-lists`), and add a matching link in the sidebar
-(`href="#lists" data-tab="lists"`). The Run buttons, hints, and saving work
-automatically for anything you add this way. Give each new exercise a unique
-`data-ex` value (the next free one is `e23`), and add it to `LESSONS` in `store.js`
-with a rule for what counts as finished.
+Each lesson is a `<section class="tab-panel lesson">` in `index.html`, with its notes
+in `lesson-notes` and its exercises in `lesson-work`. To add an exercise, copy an
+existing `<article class="exercise">` and give it a unique `data-ex` value (the next
+free one is `e25`). Then add it to `LESSONS` in `store.js` with a rule for what counts
+as finished. The order in `LESSONS` is the order students see, and the numbers are
+added for you. Put `data-practice="e25"` on a note's card to link it to an exercise.
+
+To add a lesson, copy a whole section, give it a new `id` (like `tab-lists`), and add
+it to `LESSONS` in `store.js`, `LESSON_TABS` in `app.js`, and `lessonPages` in
+`pages.js`.
 
 ## Testing without touching the real Firebase
 
