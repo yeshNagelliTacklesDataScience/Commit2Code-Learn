@@ -81,10 +81,10 @@
     const [at] = page();
     const lessonPages = ["dashboard", "print", "variables", "types", "conditionals", "loops", "playground"];
     const links = [["#dashboard", "Lessons", lessonPages], ["#solo", "Games", ["solo", "games", "join"]]]
-      .concat(isTeacher() ? [["#classes", "My classes", ["classes", "class"]]] : [["#dashboard/projects", "Projects", []]]);
+      .concat(isTeacher() ? [["#classes", "My classes", ["classes", "class"]]] : [["#dashboard/projects", ["Projects ", h("span", { class: "nav-soon", text: "soon" })], []]]);
     if (at === "admin") links.splice(0, links.length, ["#admin", "Site admin", ["admin"]]);
     nav.replaceChildren(...links.map(([href, text, pages]) =>
-      h("a", { href: href, text: text, attrs: { "aria-current": pages.includes(at) ? "page" : null } })));
+      h("a", { href: href, attrs: { "aria-current": pages.includes(at) ? "page" : null } }, text)));
 
     const signedIn = S.status !== "guest";
     const name = isMember() ? S.profile.displayName + (isTeacher() ? ", teacher" : "") : signedIn ? "Not finished signing up" : "Guest";
@@ -320,6 +320,7 @@
       h("h1", { text: finishing ? "Finish your account" : student ? "Create your account" : "Create a teacher account" }),
       h("p", { class: "auth-sub", text: student ? "Pick a username for the leaderboards. Your email stays private." : "Free, and no approval needed. You can make your first class right after." }),
       form,
+      h("p", { class: "form-help" }, "See ", h("a", { href: "#privacy", text: "what we save and who can see it" }), "."),
       finishing ? h("p", { class: "auth-switch" }, "Not you? ", h("button", { type: "button", class: "link", text: "Log out", onclick: logOut })) : [
         googleButton(msg),
         h("p", { class: "auth-switch" }, "Already have an account? ", h("a", { href: "#login", text: "Log in" })),
@@ -534,7 +535,7 @@
           joinGameCard(),
           joinClassCard(),
           h("section", { class: "side-dashed", id: "projects", attrs: { "aria-labelledby": "projects-h" } },
-            h("h2", { id: "projects-h", text: "Projects" }),
+            h("h2", { id: "projects-h" }, "Projects ", h("span", { class: "soon-tag", text: "Coming soon" })),
             h("p", { text: "Projects are longer builds you work on over several days. They aren't ready yet. When they are, they'll show up here." })))));
     if (at[1] === "projects") document.getElementById("projects").scrollIntoView();
   }

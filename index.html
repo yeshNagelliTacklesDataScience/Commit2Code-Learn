@@ -106,6 +106,8 @@
     <div><p class="home-game">Debug Race</p><p>Teams race to fix broken code. The site checks each fix the moment it runs.</p><code>Print(&quot;Hello!&quot;)</code></div>
     <div><p class="home-game">Escape Room</p><p>Predict what the code prints to unlock each door. Easy doors come first.</p><code>print(&quot;ha&quot; * 3)</code></div>
     <div><p class="home-game">Coding Relay</p><p>One shared editor per team. Add a line, then pass the keyboard on.</p><code>for i in range(3):</code></div>
+    <div class="is-soon"><p class="home-game">Code Scramble <span class="soon-tag">Coming soon</span></p><p>Put mixed-up lines back in order, indents and all.</p><code>while count &gt; 0:</code></div>
+    <div class="is-soon"><p class="home-game">Saboteur <span class="soon-tag">Coming soon</span></p><p>Plant one sneaky bug in the code, then race to find the other team's.</p><code>snacks.insert(0, "grapes")</code></div>
   </div>
 </div></section>
 
@@ -132,8 +134,9 @@
     <li><h3><a href="#types">Data Types</a></h3><p>Text, whole numbers, decimals, and switching between them.</p><p class="count">3 practice exercises</p></li>
     <li><h3><a href="#conditionals">If / Elif / Else</a></h3><p>True and False, and making your program decide.</p><p class="count">3 practice exercises</p></li>
     <li><h3><a href="#loops">Loops</a></h3><p>Repeat things with for and while, and stop them on time.</p><p class="count">10 practice exercises</p></li>
-    <li><h3>Methods</h3><p>Call built-in actions on a value, like .upper(), .replace() and .split().</p><p class="count">Exercises to come</p></li>
-    <li><h3>Collections</h3><p>Lists, tuples, sets and dictionaries: ways to keep many values together.</p><p class="count">Exercises to come</p></li>
+    <li><h3>Methods</h3><p>Call built-in actions on a value, like .upper(), .replace() and .split().</p><p class="count"><span class="soon-tag">Coming soon</span></p></li>
+    <li><h3>Collections</h3><p>Lists, tuples, sets and dictionaries: ways to keep many values together.</p><p class="count"><span class="soon-tag">Coming soon</span></p></li>
+    <li><h3>Projects</h3><p>Longer programs you build one step at a time, over several days.</p><p class="count"><span class="soon-tag">Coming soon</span></p></li>
   </ol>
 </section>
 
@@ -165,12 +168,70 @@
   </div>
 </div></section>
 
-<footer class="home-in home-footer"><span>learn.commit2code.org</span><span>Started as the Commit2Code coding club</span></footer>
+<footer class="home-in home-footer"><span>learn.commit2code.org</span><span>Started as the Commit2Code coding club</span><a href="#privacy">Privacy</a></footer>
 </section>
 
 <section class="tab-panel" id="tab-auth" aria-label="Create account or log in" hidden><div id="auth-app"></div></section>
 <section class="tab-panel" id="tab-dashboard" aria-label="Dashboard" hidden><div class="page" id="dashboard-app"></div></section>
 <section class="tab-panel" id="tab-account" aria-label="Your account" hidden><div class="page" id="account-app"></div></section>
+<section class="tab-panel" id="tab-privacy" aria-labelledby="privacy-h" hidden><div class="page privacy">
+  <h1 id="privacy-h">Privacy</h1>
+  <p class="lede">What this site saves about students and teachers, who can see it, and how to remove it.</p>
+  <p class="small">Last updated December 22, 2026</p>
+
+  <h2>The short version</h2>
+  <ul>
+    <li>You don't need an account to use the lessons and games.</li>
+    <li>An account saves an email address, a name, a username if you're a student, and your work on the site.</li>
+    <li>There are no ads, and we don't sell your information or use it to track you.</li>
+    <li>Children under 13 can't make accounts. They can use everything as a guest.</li>
+  </ul>
+
+  <h2>If you use the site as a guest</h2>
+  <p>Your code, finished exercises and solo game scores stay in your browser on that computer. We don't get a copy. Clearing the browser's data erases them. On a shared computer, the next person can see them, so clear them if you'd rather they didn't.</p>
+  <p>If you join a live game or open a Code Golf leaderboard, our database also gives your browser a random ID. The ID on its own doesn't say who you are. If you later make an account in that browser, it becomes the account's ID.</p>
+
+  <h2>If you make an account</h2>
+  <div class="table-wrap"><table class="plain">
+    <thead><tr><th scope="col">What we save</th><th scope="col">Who can see it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Email address</b></td><td>You and the site owner. Teachers and other students can't.</td></tr>
+      <tr><td><b>Password</b></td><td>No one. Google's sign-in service stores it scrambled.</td></tr>
+      <tr><td><b>Username</b> (students)</td><td>Everyone, if you post a Code Golf score. Please don't use your real name.</td></tr>
+      <tr><td><b>Your name for a class</b></td><td>You, the teachers of classes you join, and the site owner. Classmates can't.</td></tr>
+      <tr><td><b>Your progress</b>: exercises finished, number of tries, and when you were last active</td><td>You. If you join a class, its teacher and the site owner can see it too.</td></tr>
+      <tr><td><b>Your code</b></td><td>You. Teachers can't see it.</td></tr>
+      <tr><td><b>Gauntlet and Daily Challenge results</b></td><td>You.</td></tr>
+      <tr><td><b>Code Golf scores</b>, with your username</td><td>Everyone who opens the leaderboard.</td></tr>
+      <tr><td><b>Teacher's name, class names and join codes</b></td><td>The teacher and the site owner. Students see the name and code of a class they join.</td></tr>
+      <tr><td><b>Dates</b> you signed up and last logged in</td><td>The site owner.</td></tr>
+    </tbody>
+  </table></div>
+  <p>The site owner runs the database, so they could open any saved work there if they had to, for example to fix a problem or answer a request about it.</p>
+
+  <h2>Birth year</h2>
+  <p>Sign-up asks for a birth year, and sometimes a month, to check that someone is old enough for an account. The answer is checked in the browser. We don't save it or send it anywhere.</p>
+
+  <h2>Live games</h2>
+  <p>The name you type to join a live game shows on the host's screen, next to your score. Use a first name or a nickname, never a full name. The name and score are deleted when the host closes the room. If the host just leaves, they're deleted the next time that host opens the hosting page after the game has ended or is 12 hours old.</p>
+
+  <h2>Who helps run the site</h2>
+  <p>These companies receive your internet address and basic browser details when your browser loads something from them, as with any website:</p>
+  <ul>
+    <li><b>Google Firebase</b> stores accounts, saved work and live games. Google explains how it handles this data on its <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase privacy page</a>.</li>
+    <li><b>Google Fonts</b> sends the site's fonts.</li>
+    <li><b>GitHub</b> hosts the site's pages.</li>
+    <li><b>jsDelivr</b> sends the files that run Python in your browser.</li>
+  </ul>
+
+  <h2>Changing or deleting your information</h2>
+  <ul>
+    <li>Change your username or name on <a href="#account">your account page</a>.</li>
+    <li>Leave a class from your dashboard. Its teacher stops seeing your progress.</li>
+    <li>You, a parent or a school can ask us to show, correct or delete an account and everything saved with it. <span id="privacy-contact">Ask the teacher or club leader who shared this site, and they'll pass it to the site owner.</span></li>
+  </ul>
+  <p>We keep an account's information until someone asks us to delete it.</p>
+</div></section>
 <section class="tab-panel" id="tab-class" aria-label="My classes" hidden><div class="page" id="class-app"></div></section>
 <section class="tab-panel" id="tab-admin" aria-label="Site admin" hidden><div class="page" id="admin-app"></div></section>
 <section class="tab-panel" id="tab-solo" aria-label="Solo games" hidden><div id="solo-app"></div></section>
@@ -1098,7 +1159,8 @@ while count &gt; 0:
 </div>
 
 <footer class="site-footer">
-  <p>Commit2Code Learn. Your code runs right here in the browser. <span id="save-note"></span></p>
+  <p>Commit2Code Learn. <span class="lesson-only">Your code runs right here in the browser. <span id="save-note"></span></span></p>
+  <p><a href="#privacy">Privacy</a></p>
 </footer>
 
 <script src="store.js?v=6"></script>
