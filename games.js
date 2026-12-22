@@ -243,7 +243,7 @@
         h("button", { type: "button", class: "game-card game-card-teacher", onclick: () => Scoreboard.open() },
           h("span", { class: "game-card-icon" }, icon("board", 28)),
           h("h2", { text: "Projector scoreboard" }),
-          h("p", { text: "For the teacher: team scores, a big timer, and a place to check codes." }),
+          h("p", { text: "Team scores, a big timer, and a place to check codes." }),
           h("span", { class: "game-card-go", text: "Open →" }))
       )
     );
@@ -330,7 +330,7 @@
     updateLink();
     app.replaceChildren(
       h("div", { class: "game-setup" },
-        h("a", { class: "back-link", href: "#games", text: "← All practice games" }),
+        h("a", { class: "back-link", href: "#games", text: "← All team games" }),
         h("div", { class: "setup-head" }, h("span", { class: "game-card-icon" }, icon(g.icon, 28)), h("h2", { text: g.title })),
         h("p", { class: "setup-blurb", text: g.blurb }),
         h("ol", { class: "how-list" }, g.how.map((t) => h("li", { text: t }))),
@@ -470,7 +470,7 @@
           ? h("p", { class: "finish-live", text: s.live.finishNote || "Look at the big screen to see where you placed!" })
           : h("div", { class: "actions" },
             h("button", { type: "button", class: "btn-run", onclick: onAgain, text: "Play again" }),
-            h("a", { class: "btn-ghost", href: "#games", text: "Back to practice games" }))));
+            h("a", { class: "btn-ghost", href: "#games", text: "Back to team games" }))));
   }
 
   // ----------------------------------------------------------- DEBUG RACE
@@ -861,7 +861,7 @@
             results.replaceChildren(list, solvedBanner("Program complete in " + fmtTime(elapsed(s)) + "!", code3),
               h("div", { class: "actions" },
                 h("button", { type: "button", class: "btn-run", text: "Play again", onclick: () => startRelay(team, players, turnSeconds, challenge, routeKey) }),
-                h("a", { class: "btn-ghost", href: "#games", text: "Back to practice games" })));
+                h("a", { class: "btn-ghost", href: "#games", text: "Back to team games" })));
           }
           s.finished = true;
           clearInterval(s.tick);
@@ -906,7 +906,7 @@
   // ----------------------------------------------------------- SCOREBOARD
   const Scoreboard = (function () {
     const KEY = "c2c-scoreboard";
-    const COLORS = ["#1f6fb2", "#c2410c", "#2b8a3e", "#9c36b5", "#c92a2a", "#0b7285", "#5f3dc4", "#8a6300"];
+    const COLORS = ["#8a5a00", "#5c574e", "#8e2318", "#3a3731", "#6b4a1c", "#77716a", "#5e2a1e", "#4a463f"];
     let state = load();
     let root = null;
     let tick = null;
@@ -922,6 +922,8 @@
       try {
         const saved = JSON.parse(C2C.storage.get(KEY));
         if (saved && Array.isArray(saved.teams) && saved.timer) {
+          // Teams saved before the colors changed get one of the new ones.
+          saved.teams.forEach((t, i) => { if (!COLORS.includes(t.color)) t.color = COLORS[i % COLORS.length]; });
           saved.timer.running = false; // never resume a timer after a refresh
           return saved;
         }

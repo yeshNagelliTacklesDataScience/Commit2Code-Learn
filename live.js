@@ -8,25 +8,13 @@
   const C2C = window.C2C;
   const DATA = window.C2C_GAMES;
   const joinApp = document.getElementById("join-app");
-  if (!C2C || !DATA || !joinApp) return;
+  if (!C2C || !C2C.Cloud || !DATA || !joinApp) return;
 
-  const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyDrZhJSHfbA7PAfTuAX2RhCn39ooOlyaUs",
-    authDomain: "commit2code-games.firebaseapp.com",
-    databaseURL: "https://commit2code-games-default-rtdb.firebaseio.com",
-    projectId: "commit2code-games",
-    storageBucket: "commit2code-games.firebasestorage.app",
-    messagingSenderId: "551122879284",
-    appId: "1:551122879284:web:ce5daec504294971b7db61",
-  };
-  const SDK_URLS = [
-    "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
-    "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js",
-    "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js",
-  ];
+  const Cloud = C2C.Cloud;
   const QR_URL = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
   const CODE_CHARS = "ACDEFHJKMNPRTUVWXY3479";
   const ROOM_MAX_AGE_MS = 12 * 60 * 60 * 1000;
+  const SLOTS = ["s1", "s2", "s3"]; // each account can have 3 rooms open at once
   const SAVED_KEY = "c2c-live-player";
   const HOST_PREFS_KEY = "c2c-live-host-prefs";
 
@@ -86,38 +74,11 @@
     },
   };
 
-  // Firebase loads only when someone uses a live game, so lessons stay fast.
-  let fbReady = null;
-  let serverOffset = 0;
-  function connect() {
-    if (fbReady) return fbReady;
-    const mock = new URLSearchParams(location.search).get("firebasemock"); // for local testing only
-    const urls = mock ? [mock] : SDK_URLS;
-    fbReady = urls.reduce((p, u) => p.then(() => loadScript(u)), Promise.resolve()).then(() => {
-      const fb = window.firebase;
-      if (!fb.apps.length) fb.initializeApp(FIREBASE_CONFIG);
-      fb.database().ref(".info/serverTimeOffset").on("value", (snap) => { serverOffset = snap.val() || 0; });
-      return fb;
-    });
-    fbReady.catch(() => { fbReady = null; });
-    return fbReady;
-  }
-  const serverNow = () => Date.now() + serverOffset;
+  const connect = Cloud.connect;
+  const serverNow = Cloud.serverNow;
   const TIMESTAMP = () => window.firebase.database.ServerValue.TIMESTAMP;
 
-  function waitForAuth(fb) {
-    return new Promise((resolve) => {
-      const stop = fb.auth().onAuthStateChanged((user) => { stop(); resolve(user); });
-    });
-  }
-
-  async function studentUser(fb) {
-    let user = fb.auth().currentUser || (await waitForAuth(fb));
-    if (!user) user = (await fb.auth().signInAnonymously()).user;
-    return user;
-  }
-
-  const CONNECT_ERROR = "Couldn't connect to live games. Check the internet connection and try again. If this keeps happening, the network may be blocking Google's Firebase service.";
+  const CONNECT_ERROR = Cloud.CONNECT_ERROR;
 
   function friendlyError(e) {
     const code = (e && e.code) || "";
@@ -212,7 +173,7 @@
     async function join(code, name) {
       let fb;
       try { fb = await connect(); } catch (e) { throw userError(CONNECT_ERROR); }
-      const user = await studentUser(fb);
+      const user = await Cloud.anyUser();
       const roomRef = fb.database().ref("rooms/" + code);
       let snap;
       try { snap = await roomRef.once("value"); } catch (e) { throw userError("No game found with code " + code + ". Check the big screen."); }
@@ -347,7 +308,7 @@
         topics: String(room.topics).split("+").filter(Boolean),
         count: room.count,
         seed: room.seed,
-        startedAt: room.startedAt - serverOffset,
+        startedAt: room.startedAt - Cloud.serverOffset(),
         resume: me ? { done: me.done || 0, solved: me.solved || 0, penalty: me.penalty || 0 } : null,
         challenge: room.challenge,
         turnSeconds: room.turnSeconds || 0,
@@ -397,6 +358,8 @@
     let roomListener = null;
     let tick = null;
     let lastFocus = null;
+    let slots = {}; // this account's room slots: { s1: "ABCDE", … }
+    let hostingAs = null; // the account whose rooms are on screen
 
     function prefs() {
       return Object.assign({ game: "debug", topics: ["loops"], count: 5, perRound: 1, bonus: true, challenge: "", turnSeconds: 60 }, readJSON(HOST_PREFS_KEY) || {});
@@ -416,7 +379,6 @@
         h("p", { class: "sb-title", text: title }),
         h("div", { class: "sb-top-right" },
           extra || null,
-          user && !user.isAnonymous ? h("button", { type: "button", class: "sb-btn", id: "live-signout", text: "Sign out", onclick: signOut }) : null,
           h("button", { type: "button", class: "sb-btn", id: "live-full", text: document.fullscreenElement ? "Exit full screen" : "Full screen", onclick: () => {
             if (document.fullscreenElement) document.exitFullscreen(); else if (root.requestFullscreen) root.requestFullscreen().catch(() => {});
           } }),
@@ -442,81 +404,91 @@
         show(topBar("Live game"), h("p", { class: "live-status error", text: CONNECT_ERROR }));
         return;
       }
-      user = fb.auth().currentUser || (await waitForAuth(fb));
-      if (!user || user.isAnonymous) signInScreen();
-      else afterSignIn();
+      checkAccount();
+    }
+
+    // Any student or teacher account can host once its email is verified.
+    function checkAccount() {
+      const c = Cloud.state;
+      user = c.user;
+      if (c.status === "loading") { show(topBar("Live game"), h("p", { class: "live-status", text: "Checking your account…" })); return; }
+      if (c.status === "ready" && !c.blocked) { afterSignIn(); return; }
+      const [title, text, links] = c.status === "ready"
+        ? ["This account can't host", "Hosting is turned off for this account.", []]
+        : c.status === "unverified"
+          ? ["Check your email first", "Click the link we sent you, then come back here to host.", [["Finish signing up", "#login"]]]
+          : c.status === "needs-profile"
+            ? ["Almost there", "Finish setting up your account, then come back here to host.", [["Finish signing up", "#signup"]]]
+            : c.status === "error"
+              ? ["Couldn't load your account", c.message, []]
+              : ["Host a live game", "You need a free account to host. Students can join with just the room code.", [["Make a teacher account", "#signup/teacher"], ["Log in", "#login"]]];
+      show(topBar("Live game"), h("div", { class: "live-panel live-signin" },
+        h("h2", { class: "live-h2", text: title }),
+        h("p", { class: "live-p", text: text }),
+        h("div", { class: "live-actions" }, links.map(([label, href], i) =>
+          h("a", { class: i ? "sb-btn" : "sb-btn sb-btn-main", href: href, text: label, onclick: () => {
+            try { window.sessionStorage.setItem("c2c-next", "#games/host"); } catch (e) { /* ignore */ }
+            hide();
+          } })))));
+    }
+    // Catches up when the account finishes loading, or someone logs out.
+    C2C.on("cloud", (c) => {
+      if (!root || root.hidden || !fb) return;
+      const id = c.user && !c.user.isAnonymous ? c.user.uid : null;
+      if (id === hostingAs && roomCode) return;
+      if (c.status === "ready" && hostingAs === id && !c.blocked) return;
+      detach();
+      hostingAs = null; roomCode = null; room = null;
+      checkAccount();
+    });
+
+    function hide() {
+      root.hidden = true;
+      document.body.classList.remove("sb-open");
     }
 
     function close() {
       if (!root) return;
-      root.hidden = true;
-      document.body.classList.remove("sb-open");
+      hide();
       if (location.hash === "#games/host") history.replaceState(null, "", "#games");
       if (lastFocus && lastFocus.focus) lastFocus.focus();
     }
 
-    function signInScreen(message) {
-      const email = h("input", { type: "email", class: "live-input", id: "live-email", autocomplete: "username", placeholder: "teacher@example.com" });
-      const pass = h("input", { type: "password", class: "live-input", id: "live-pass", autocomplete: "current-password" });
-      const msg = h("p", { class: "live-msg", attrs: { role: "alert" }, text: message || "" });
-      const btn = h("button", { type: "submit", class: "sb-btn sb-btn-main", text: "Sign in" });
-      const form = h("form", { class: "live-panel live-signin" },
-        h("h2", { class: "live-h2", text: "Teacher sign-in" }),
-        h("p", { class: "live-p", text: "Only the teacher account can start live games." }),
-        h("label", { attrs: { for: "live-email" }, text: "Email" }), email,
-        h("label", { attrs: { for: "live-pass" }, text: "Password" }), pass,
-        msg,
-        h("div", { class: "live-actions" }, btn),
-        h("p", { class: "live-tip", text: "On a shared computer, use a private/incognito window and press Sign out when you're done." }));
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        btn.disabled = true;
-        msg.textContent = "";
-        try {
-          // Signing in only lasts until this browser window closes.
-          await fb.auth().setPersistence(window.firebase.auth.Auth.Persistence.SESSION).catch(() => {});
-          user = (await fb.auth().signInWithEmailAndPassword(email.value.trim(), pass.value)).user;
-          afterSignIn();
-        } catch (err) {
-          btn.disabled = false;
-          const c = (err && err.code) || "";
-          msg.textContent = /wrong-password|invalid-credential|user-not-found|invalid-email|invalid-login/.test(c)
-            ? "That email or password isn't right."
-            : /too-many-requests/.test(c) ? "Too many tries. Wait a minute and try again." : friendlyError(err);
-        }
-      });
-      show(topBar("Live game"), form);
-      email.focus();
-    }
-
-    async function signOut() {
-      detach();
-      roomCode = null; room = null;
-      try { await fb.auth().signOut(); } catch (e) { /* ignore */ }
-      user = null;
-      signInScreen("You're signed out.");
+    // Looks up the rooms this account opened. Finished or old ones free their slot.
+    async function readSlots() {
+      slots = (await fb.database().ref("hosts/" + user.uid).once("value")).val() || {};
+      const open = [];
+      await Promise.all(SLOTS.map(async (slot) => {
+        const code = slots[slot];
+        if (!code) return;
+        const r = (await fb.database().ref("rooms/" + code).once("value")).val();
+        if (r && r.host === user.uid && r.status !== "ended" && serverNow() - r.createdAt < ROOM_MAX_AGE_MS) { open.push(code); return; }
+        const updates = {};
+        updates["hosts/" + user.uid + "/" + slot] = null;
+        if (r && r.host === user.uid) updates["rooms/" + code] = null; // tidy up the old room
+        await fb.database().ref().update(updates);
+        delete slots[slot];
+      }));
+      return open;
     }
 
     async function afterSignIn() {
+      hostingAs = user.uid;
       show(topBar("Live game"), h("p", { class: "live-status", text: "Checking for open games…" }));
-      let rooms = null;
       try {
-        rooms = (await fb.database().ref("rooms").once("value")).val() || {};
+        setupScreen(await readSlots());
       } catch (e) {
-        show(topBar("Live game"), h("p", { class: "live-status error", text: "This account isn't allowed to host games. Sign out and use the teacher account." }));
-        return;
+        hostingAs = null;
+        show(topBar("Live game"), h("p", { class: "live-status error", text: friendlyError(e) }));
       }
-      const now = serverNow();
-      const mine = [];
-      Object.keys(rooms).forEach((code) => {
-        const r = rooms[code];
-        if (!r || !r.createdAt || now - r.createdAt > ROOM_MAX_AGE_MS) {
-          fb.database().ref("rooms/" + code).remove().catch(() => {}); // tidy up old rooms
-        } else if (r.status !== "ended") {
-          mine.push(code);
-        }
-      });
-      setupScreen(mine);
+    }
+
+    // Deletes the room and frees its slot in one step.
+    function closeRoom() {
+      const updates = {};
+      updates["rooms/" + roomCode] = null;
+      SLOTS.forEach((slot) => { if (slots[slot] === roomCode) { updates["hosts/" + user.uid + "/" + slot] = null; delete slots[slot]; } });
+      return fb.database().ref().update(updates);
     }
 
     function setupScreen(openRooms) {
@@ -535,7 +507,8 @@
         challengeSel.replaceChildren(h("option", { value: "", text: "Surprise (random)" }),
           ...list.map((r) => h("option", { value: r.id, text: r.title + " (" + C2C.Games.topicLabel(r.topic) + ")", selected: r.id === keep })));
       };
-      const pills = DATA.TOPICS.map((t) => {
+      const poolFor = (game) => (game === "relay" ? DATA.RELAY : game === "escape" ? DATA.ESCAPE : DATA.DEBUG);
+      const pills = DATA.TOPICS.filter((t) => ["debug", "escape", "relay"].some((g) => poolFor(g).some((r) => r.topic === t.id))).map((t) => {
         const box = h("input", { type: "checkbox", id: "live-topic-" + t.id, checked: chosen.has(t.id) });
         box.addEventListener("change", () => { if (box.checked) chosen.add(t.id); else chosen.delete(t.id); fillChallenges(); });
         return h("label", { class: "live-pill", attrs: { for: "live-topic-" + t.id } }, box, h("span", { text: t.label }));
@@ -562,11 +535,11 @@
         perLabel.textContent = relay ? "Points for finishing the program" : "Points for each round solved";
       };
       gameSel.addEventListener("change", syncGame);
-      const createBtn = h("button", { type: "button", class: "sb-btn sb-btn-main live-big", text: "Create game", onclick: () => {
+      const createBtn = h("button", { type: "button", class: "sb-btn sb-btn-main live-big", text: "Create game", disabled: openRooms.length >= SLOTS.length, onclick: () => {
         const topics = DATA.TOPICS.map((t) => t.id).filter((id) => chosen.has(id));
         if (!topics.length) { msg.textContent = "Pick at least one topic."; return; }
         const settings = { game: gameSel.value, topics: topics, count: Number(countSel.value), perRound: Number(perSel.value), bonus: bonusBox.checked, challenge: challengeSel.value, turnSeconds: Number(turnSel.value) };
-        if (settings.game === "relay" && !DATA.RELAY.some((r) => topics.includes(r.topic))) { msg.textContent = "There are no relay challenges for those topics yet."; return; }
+        if (!poolFor(settings.game).some((r) => topics.includes(r.topic))) { msg.textContent = "That game has nothing for those topics yet. Pick another topic."; return; }
         C2C.storage.set(HOST_PREFS_KEY, JSON.stringify(settings));
         createBtn.disabled = true;
         createRoom(settings).catch((e) => { createBtn.disabled = false; msg.textContent = friendlyError(e); });
@@ -576,7 +549,7 @@
         topBar("Live game"),
         h("div", { class: "live-panel" },
           openRooms.length ? h("div", { class: "live-resume" },
-            h("p", { text: "You have a game that's still open:" }),
+            h("p", { text: openRooms.length === 3 ? "You have 3 rooms open, which is the most at one time. Go back to one and end it to start another:" : "You have a game that's still open:" }),
             openRooms.map((code) => h("button", { type: "button", class: "sb-btn", text: "Go back to " + code, onclick: () => attach(code) }))) : null,
           h("h2", { class: "live-h2", text: "Start a live game" }),
           h("div", { class: "live-grid" },
@@ -602,6 +575,8 @@
     }
 
     async function createRoom(settings) {
+      const slot = SLOTS.find((x) => !slots[x]);
+      if (!slot) throw new Error("You already have 3 rooms open. End one first.");
       let code = null;
       for (let i = 0; i < 6 && !code; i++) {
         const c = newCode();
@@ -621,7 +596,10 @@
         const pool = (settings.game === "escape" ? DATA.ESCAPE : DATA.DEBUG).filter((r) => settings.topics.includes(r.topic));
         settings.count = Math.max(1, Math.min(settings.count, pool.length));
       }
-      await fb.database().ref("rooms/" + code).set(Object.assign({
+      // The room and its slot are written together. The rules refuse one without the other.
+      const updates = {};
+      updates["hosts/" + user.uid + "/" + slot] = code;
+      updates["rooms/" + code] = Object.assign({
         host: user.uid,
         createdAt: TIMESTAMP(),
         status: "lobby",
@@ -631,7 +609,9 @@
         perRound: settings.perRound,
         bonus: settings.bonus,
         seed: Math.floor(Math.random() * 2147483646) + 1,
-      }, extra));
+      }, extra);
+      await fb.database().ref().update(updates);
+      slots[slot] = code;
       attach(code);
     }
 
@@ -741,7 +721,7 @@
           h("div", { class: "sb-bottom-left" },
             startBtn,
             h("button", { type: "button", class: "sb-btn", text: "Cancel game", onclick: () => {
-              if (window.confirm("Cancel this game? Everyone will be sent back to the Join screen.")) roomRef.remove().catch(() => {});
+              if (window.confirm("Cancel this game? Everyone will be sent back to the Join screen.")) closeRoom().catch(() => {});
             } }))));
     }
 
@@ -778,7 +758,7 @@
       const order = [1, 0, 2].filter((i) => podium[i]); // 2nd, 1st, 3rd
       const confetti = [];
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && list.length) {
-        const colors = ["#ff9f1c", "#1f6fb2", "#2b8a3e", "#9c36b5", "#c92a2a", "#0b7285"];
+        const colors = ["#f2a93b", "#f6f4ef", "#a8a196", "#d9d4ca"];
         for (let i = 0; i < 70; i++) confetti.push(h("span", { class: "confetti", attrs: { style: "left:" + Math.random() * 100 + "%;background:" + colors[i % colors.length] + ";animation-delay:" + (Math.random() * 1.5).toFixed(2) + "s;animation-duration:" + (2.5 + Math.random() * 2).toFixed(2) + "s" } }));
       }
       show(
@@ -809,7 +789,7 @@
               roomRef.update(updates).catch(() => {});
             } }),
             h("button", { type: "button", class: "sb-btn", id: "live-new", text: "New game", onclick: () => {
-              roomRef.remove().catch(() => {});
+              closeRoom().catch(() => {});
             } }))),
         confetti);
     }
@@ -825,7 +805,7 @@
     const card = h("button", { type: "button", class: "game-card game-card-teacher game-card-live", onclick: () => Host.open() },
       h("span", { class: "game-card-icon" }, h("span", { class: "live-dot", attrs: { "aria-hidden": "true" } })),
       h("h2", { text: "Host a live game" }),
-      h("p", { text: "For the teacher: students join with a code and the leaderboard updates by itself." }),
+      h("p", { text: "Put it on the projector. Students join with a code and the leaderboard updates by itself." }),
       h("span", { class: "game-card-go", text: "Start →" }));
     menu.insertBefore(card, menu.firstChild);
   }

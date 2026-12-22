@@ -1,39 +1,104 @@
 # Commit2Code Python Lab
 
-A website where students read lessons, do practice exercises, play team coding
-games, and run real Python right in the browser. No accounts, no server, and no
-installs. Live at **learn.commit2code.org**.
+A website where students read lessons, do practice exercises, play coding games,
+and run real Python right in the browser. Accounts are free and optional: guests
+can use every lesson and game. Live at **learn.commit2code.org**.
 
 ## What's in this folder
 
 | File | What it does |
 |---|---|
-| `index.html` | All the lesson content: every tab, reference card, and exercise |
-| `styles.css` | Colors, fonts, and layout |
-| `app.js` | Tabs, Run/Stop buttons, hints, autosave, and Download |
+| `index.html` | The landing page and all the lesson content: every reference card and exercise |
+| `styles.css` | Colors, fonts, lessons, and live games |
+| `pages.css` | The landing page, sign-up, dashboard, class page, admin page, and solo games |
+| `store.js` | The list of exercises, what counts as finishing each one, and the work saved in the browser |
+| `app.js` | Moving between pages, Run/Stop buttons, hints, and Download |
 | `py-worker.js` | Runs the students' Python code (using Pyodide) |
-| `games.js` | The games (Debug Race, Escape Room, Coding Relay) and the projector scoreboard |
-| `game-data.js` | Every game round, sorted by topic. **This is the file to edit to add rounds.** |
-| `live.js` | Live games: the Join a game tab and the teacher's live leaderboard (uses Firebase) |
-| `database.rules.json` | A copy of the Firebase security rules (with the teacher email left out) |
+| `cloud.js` | Accounts, saving work online, classes, and leaderboards (uses Firebase) |
+| `pages.js` | The screens for sign-up, the dashboard, account settings, and teachers' classes |
+| `admin.js` | The owner's admin page |
+| `games.js` | Team games (Debug Race, Escape Room, Coding Relay) and the projector scoreboard |
+| `solo.js` | Solo games (Gauntlet, Daily Challenge, Code Golf) |
+| `game-data.js` | Every game round and puzzle, sorted by topic. **This is the file to edit to add rounds.** |
+| `live.js` | Live games: the Join a game page and the host's live leaderboard (uses Firebase) |
+| `firestore.rules` | Security rules for accounts, classes, saved work, and leaderboards |
+| `database.rules.json` | Security rules for live game rooms |
+| `firebase.json` | Settings for testing with a pretend Firebase on your own computer |
+| `tests/` | Checks for the security rules and the puzzles |
 | `CNAME` | Keeps the custom domain (learn.commit2code.org) working. Don't delete it. |
 | `README.md` | These instructions |
+
+## Accounts
+
+- **Students** pick a username for the leaderboards. **Teachers** give the name
+  their students will see. Both use an email and password, and have to click the
+  link in an email before the account works.
+- Sign-up asks for a birth year. Anyone under 13 is sent to guest mode instead.
+  The birth year is never saved or sent anywhere.
+- Work done as a guest moves into the account when someone signs up.
+- **Google sign-in is built but off.** To turn it on, enable Google in the Firebase
+  console (**Authentication → Sign-in method**), then set `googleSignIn: true` at the
+  top of `cloud.js`.
+
+### Classes
+
+A teacher opens **My classes**, makes a class, and shares its 6-character join code.
+Students type it on their dashboard, or when they sign up. The teacher sees each
+student's class name, when they were last active, and which exercises they've
+finished, but never their email or their code. **Make a new code** stops the old one
+from working.
+
+### Admin page
+
+Go to `learn.commit2code.org/#admin` and log in with the owner account. It shows how
+many accounts and classes there are, and looks up one account at a time by email. You
+can send a password reset, clear a username, or block an account.
+
+Blocking stops an account from saving work, joining classes, or hosting. To stop
+someone from logging in at all, also disable them in the Firebase console
+(**Authentication → Users**).
+
+The owner is set by account id in both rules files (`gbN7…`), not by anything on the site.
+
+### Security rules
+
+The two rules files control who can read and change what. Changing them here doesn't
+change Firebase. After editing one, paste the whole file into the Firebase console and
+click **Publish**:
+
+- `firestore.rules` goes in **Firestore Database → Rules**
+- `database.rules.json` goes in **Realtime Database → Rules**
 
 ## Before each class
 
 Open the site **on one of the club's computers** and run one exercise.
 
 - The first time, the site downloads Python (about 10 MB), which can take 10–30
-  seconds. The top bar says **Python ready** with a green dot when it's done. After
+  seconds. The top bar says **Python ready** with an amber square when it's done. After
   that it loads much faster.
 - If it stays on "Loading Python…" or shows an error, the club's network may be
   blocking `cdn.jsdelivr.net`. Ask whoever manages the network to allow that
   address.
 
-## Practice games
+## Solo games
 
-Open **Practice games** in the sidebar (under **More**). Students can play these
-anytime, alone or as a team. In class, live games (below) are the main way to play.
+Click **Games** at the top. Students pick a game and the topics they want.
+
+- **Gauntlet**: predict what the code prints. Levels get harder, and 3 wrong answers
+  end the run.
+- **Daily Challenge**: one broken program a day, with a streak for solving it every
+  day.
+- **Code Golf**: print the goal in as few characters as possible. Scores from
+  accounts go on a leaderboard for everyone and one for each class. Only usernames
+  are shown.
+
+Code Golf scores are checked in the player's browser, so a determined student could
+fake one. Clear the username from the admin page if that happens.
+
+## Team games
+
+Open **Team games** in the sidebar (under **More**). Students can play these
+anytime. In class, live games (below) are the main way to play.
 There are three games, and each one works with any topic or a mix of topics:
 
 - **Debug Race**: teams fix broken code. The site checks each fix automatically.
@@ -54,7 +119,7 @@ on the scoreboard to confirm it's real before awarding points.
 
 ### Projector scoreboard
 
-In Practice games, click **Projector scoreboard** on the computer hooked up to
+In Team games, click **Projector scoreboard** on the computer hooked up to
 the projector (or go to `#games/scoreboard`).
 
 - Click a team name to rename it. Add up to 8 teams.
@@ -69,15 +134,15 @@ the projector (or go to `#games/scoreboard`).
 ### Live games (automatic leaderboard)
 
 Students join from their own computers, and the projector's leaderboard updates
-by itself. No student accounts are needed.
+by itself. Students don't need accounts, but the host does.
 
-1. On the projector computer, open **Practice games** and click **Host a live
-   game** (or use the "Teacher? Host a live game" link at the bottom of the Join
-   page). Sign in with the teacher email and password (from Firebase).
+1. On the projector computer, open **My classes** and click **Start a live
+   game** (or use **Host a live game** in Team games). Log in if it asks. Any
+   account with a verified email can host, with up to 3 rooms open at once.
 2. Pick the game, topics, number of rounds, and scoring, then click **Create game**.
    For a **Coding Relay**, pick the challenge and time per turn. Every team gets the
    same challenge, and each team joins on one computer with their team name.
-3. Students click **Join a game** (top right of every page), type the 5-letter
+3. Students click **Join a game**, type the 5-letter
    code and their first name, or scan the QR code on the screen.
 4. Click **Start game**. Everyone gets the same rounds in the same order, and
    the board shows each player's progress, points, and finishing place.
@@ -89,20 +154,17 @@ bonus for the first three players to finish everything (+5, +3, +2).
 
 - Click the × next to a name to remove a player. They can't rejoin that game.
 - If a student refreshes the page, they rejoin automatically where they left off.
-- On a shared computer, use a private/incognito window and press **Sign out**
-  when you're done.
+- On a shared computer, press **Log out** when you're done.
 - Rooms delete themselves after 12 hours.
 - Live games use Google's Firebase. If a club's network blocks it, students see
   a "Couldn't connect" message. You can still use the regular games with check codes.
 
-Firebase project: `commit2code-games`. The security rules in Firebase
-(**Realtime Database → Rules**) control who can do what. `database.rules.json`
-is a copy with `TEACHER_EMAIL_HERE` where the teacher email goes.
+Firebase project: `commit2code-games`.
 
 ### Adding game rounds
 
-Open `game-data.js`. Each round is one line inside `DEBUG`, `ESCAPE`, or `RELAY`,
-and each has a `topic`. Copy an existing round, give it a new `id`, and change
+Open `game-data.js`. Each round is one line inside `DEBUG`, `ESCAPE`, `RELAY`,
+`GAUNTLET`, `DAILY`, or `GOLF`, and each has a `topic`. Copy an existing round, give it a new `id`, and change
 the code. Write each line of Python as its own `"..."` inside `L( )`, with 4
 spaces for an indent.
 
@@ -110,14 +172,24 @@ spaces for an indent.
   fixed program prints. Use `\n` between lines.
 - **Escape Room:** just write the `code`. The site runs it to find the answer.
   Avoid `input()`.
-- **New topic (like Lists):** add it to `TOPICS` at the top of the file, then add
-  rounds with that topic. All three games will offer it automatically.
+- **Gauntlet:** `answer` is what the code prints, `wrong` has the other choices, and
+  `tier` is 1 (easy) to 4 (hard).
+- **Daily Challenge:** `code` is broken, and `expected` is what the fixed program prints.
+- **Code Golf:** `code` is a long version that works, and `par` is a good score. Don't
+  change a puzzle's `id` or its goal later, because leaderboard scores belong to it.
+- **New topic:** add it to `TOPICS` at the top of the file, then add
+  rounds with that topic. The games will offer it automatically.
+
+Run `node tests/check-game-data.mjs` afterwards. It runs every solo puzzle in Python
+and tells you if an answer is wrong.
 
 ## How students' work is saved
 
-Each exercise saves automatically **in that browser on that computer**. If a
-student switches computers or the browser data gets cleared, their code is gone.
-For anything they want to keep, they can use **Download** in the Playground.
+- **Guests:** everything saves in that browser on that computer. If the browser data
+  gets cleared, it's gone.
+- **Accounts:** code, finished exercises, and solo game scores also save online, a few
+  seconds after each run and every 30 seconds while typing. Logging out removes the
+  account's work from that computer, so shared computers are fine.
 
 ## Making changes later
 
@@ -125,9 +197,9 @@ To fix a typo or add a lesson, edit `index.html`, then upload it again on GitHub
 open the repository, click **Add file**, then **Upload files**, and drag in the
 new version. The live site updates in a minute or two.
 
-**If you change `styles.css`, `app.js`, `games.js`, or `game-data.js`,** also bump
+**If you change any `.css` or `.js` file,** also bump
 the version number where `index.html` loads it (for example, change
-`games.js?v=3` to `games.js?v=4`) and upload `index.html` too. Otherwise browsers
+`games.js?v=6` to `games.js?v=7`) and upload `index.html` too. Otherwise browsers
 can keep the old copy for up to 10 minutes and the page may not load correctly.
 
 Each tab is a `<section class="tab-panel">` in `index.html`, and each exercise is
@@ -135,7 +207,20 @@ an `<article class="exercise">`. To add a new tab, copy an existing section, giv
 it a new `id` (like `tab-lists`), and add a matching link in the sidebar
 (`href="#lists" data-tab="lists"`). The Run buttons, hints, and saving work
 automatically for anything you add this way. Give each new exercise a unique
-`data-ex` value (the next free one is `e23`).
+`data-ex` value (the next free one is `e23`), and add it to `LESSONS` in `store.js`
+with a rule for what counts as finished.
+
+## Testing without touching the real Firebase
+
+You need Node.js, Java, and Python 3. In a copy of this folder:
+
+1. Run `npm install --no-save firebase@10.12.2 @firebase/rules-unit-testing@3 firebase-tools@13`.
+2. Run `npx firebase emulators:start --project commit2code-games` and leave it open.
+3. In another window, run `node tests/rules-test.mjs`. It should end with
+   `109 passed, 0 failed`.
+4. To click around the site with pretend accounts, run `python3 -m http.server 8000`
+   and open `http://localhost:8000/?emulator`. Links from verification emails show up
+   in the emulator's window.
 
 ## Keyboard tips for students
 
