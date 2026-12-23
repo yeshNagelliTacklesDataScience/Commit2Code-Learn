@@ -30,6 +30,8 @@
     return { game: GAMES.some((g) => g.id === saved.game) ? saved.game : "gauntlet", topics: topics };
   }
   const savePicks = (p) => C2C.storage.set(PICKS_KEY, JSON.stringify(p));
+  // The last screen of a lesson opens a game with only that lesson's topic.
+  C2C.pickSoloGame = (game, topic) => savePicks({ game: game, topics: [topic] });
   const topicsKey = (topics) => topics.join("+");
 
   // ---------------------------------------------------------- daily streaks
@@ -141,7 +143,7 @@
   let G = null; // the run being played
 
   function newGauntlet(topics) {
-    G = { topics: topics, key: topicsKey(topics), level: 1, lives: 3, used: new Set(), missed: {}, best: Store.stats().gauntlet[topicsKey(topics)] || 0, over: false };
+    G = { topics: topics, key: topicsKey(topics), level: 1, lives: 3, used: new Set(), missed: {}, lastMissed: {}, best: Store.stats().gauntlet[topicsKey(topics)] || 0, over: false };
     G.startBest = G.best;
     nextQuestion();
   }
@@ -166,6 +168,7 @@
     if (right) return;
     G.lives--;
     G.missed[G.q.topic] = (G.missed[G.q.topic] || 0) + 1;
+    G.lastMissed[G.q.topic] = G.q;
     if (!G.lives) saveGauntlet();
   }
   function saveGauntlet() {
@@ -200,7 +203,7 @@
         h("div", { class: "solo-actions" }, again, h("a", { class: "link", href: "#solo", text: "Change topics" })),
         h("p", { class: "solo-sub", text: "Practice the ones that got you" }),
         h("ul", { class: "missed" }, missed.map((id) => h("li", {}, h("span", { text: topicName(id) + ": " + G.missed[id] + (G.missed[id] === 1 ? " miss" : " misses") }),
-          C2C.LESSONS.find((l) => l.id === id).soon ? h("span", { class: "small", text: "Lesson coming soon" }) : h("a", { href: "#" + id, text: "Open lesson" })))),
+          C2C.LESSONS.find((l) => l.id === id).soon ? h("span", { class: "small", text: "Lesson coming soon" }) : h("a", { href: "#" + id + "/" + G.lastMissed[id].ex, text: "Practice this", attrs: { "aria-label": "Practice " + topicName(id) }, onclick: () => C2C.openFromGauntlet(G.lastMissed[id]) })))),
       ];
     } else {
       const lock = h("button", { type: "button", class: "btn-amber btn-lg", text: "Lock in answer", disabled: G.pick === null, onclick: () => { answerGauntlet(); drawGauntlet(); } });

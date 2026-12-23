@@ -47,6 +47,8 @@
   // ---------------------------------------------------------------- lessons
   // done(run) decides when an exercise counts as finished. run has the code,
   // the starter code, and out: everything on screen, typed answers included.
+  // This list also sets the order and the numbers on the lesson page. A long
+  // lesson can give its exercises a "part" to group them under a label.
   const lines = (s) => s.split("\n").map((l) => l.trim()).filter(Boolean);
   const count = (s, word) => s.split(word).length - 1;
   const ran = () => true;
@@ -75,16 +77,18 @@
       { id: "e12", name: "Weather helper", done: (r) => count(r.code, "elif ") >= 2 },
     ] },
     { id: "loops", name: "Loops", exercises: [
-      { id: "e13", name: "Predict the count", done: ran },
-      { id: "e14", name: "Team cheer", done: (r) => lines(r.out).length === 10 && lines(r.out).every((l) => /\d/.test(l)) },
-      { id: "e15", name: "Count it out", done: prints("2\n4\n6\n8\n10") },
-      { id: "e16", name: "Times table machine", done: (r) => /x 12 =/.test(r.out) },
-      { id: "e17", name: "Loop bug hunt", done: prints("Loop 0\nLoop 1\nLoop 2\nLoop 3\nLoop 4") },
-      { id: "e18", name: "Add it all up", done: (r) => /\b5050\b/.test(r.out) },
-      { id: "e19", name: "Rocket countdown", done: prints("10\n8\n6\n4\n2\nLiftoff!") },
-      { id: "e20", name: "Fix the infinite loop", done: (r) => lines(r.out).pop() === "Game over!" && lines(r.out).length === 4 },
-      { id: "e21", name: "The locked door", done: (r) => /wrong/i.test(r.out) },
-      { id: "e22", name: "Challenge: Guess the Number", done: changed },
+      { id: "e13", part: "for loops", name: "Predict the count", done: ran },
+      { id: "e14", part: "for loops", name: "Team cheer", done: (r) => lines(r.out).length === 10 && lines(r.out).every((l) => /\d/.test(l)) },
+      { id: "e15", part: "for loops", name: "Count it out", done: prints("2\n4\n6\n8\n10") },
+      { id: "e16", part: "for loops", name: "Times table machine", done: (r) => /x 12 =/.test(r.out) },
+      { id: "e23", part: "for loops", name: "Spell it out", done: (r) => /for \w+ in /.test(r.code) && lines(r.out).length >= 2 && lines(r.out).every((l) => /^give me an?\b/i.test(l)) },
+      { id: "e17", part: "for loops", name: "Loop bug hunt", done: prints("Loop 0\nLoop 1\nLoop 2\nLoop 3\nLoop 4") },
+      { id: "e18", part: "for loops", name: "Add it all up", done: (r) => /\b5050\b/.test(r.out) },
+      { id: "e19", part: "while loops", name: "Rocket countdown", done: prints("10\n8\n6\n4\n2\nLiftoff!") },
+      { id: "e20", part: "while loops", name: "Fix the infinite loop", done: (r) => lines(r.out).pop() === "Game over!" && lines(r.out).length === 4 },
+      { id: "e21", part: "while loops", name: "The locked door", done: (r) => /wrong/i.test(r.out) },
+      { id: "e24", part: "while loops", name: "Echo bot", done: (r) => /^\s+break\b/m.test(r.code) && /bye/i.test(lines(r.out).pop() || "") },
+      { id: "e22", part: "while loops", name: "Guess the Number", done: changed },
     ] },
     { id: "methods", name: "Methods", soon: true, exercises: [] },
     { id: "collections", name: "Collections", soon: true, exercises: [] },

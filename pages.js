@@ -534,6 +534,10 @@
         h("div", { class: "dash-side" },
           joinGameCard(),
           joinClassCard(),
+          h("section", { class: "side-box", attrs: { "aria-labelledby": "playground-h" } },
+            h("h2", { id: "playground-h", text: "Playground" }),
+            h("p", { text: "A blank page for your own Python. Try anything, and it saves as you type." }),
+            h("a", { class: "btn-line", href: "#playground", text: "Open the Playground" })),
           h("section", { class: "side-dashed", id: "projects", attrs: { "aria-labelledby": "projects-h" } },
             h("h2", { id: "projects-h" }, "Projects ", h("span", { class: "soon-tag", text: "Coming soon" })),
             h("p", { text: "Projects are longer builds you work on over several days. They aren't ready yet. When they are, they'll show up here." })))));

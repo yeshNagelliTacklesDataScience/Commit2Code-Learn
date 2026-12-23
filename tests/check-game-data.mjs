@@ -1,4 +1,5 @@
-// Runs every solo-game puzzle in real Python and checks its answer.
+// Runs every solo-game puzzle in real Python and checks its answer. Also checks
+// that the lessons, their notes and the Gauntlet point at real exercises.
 // Usage: node tests/check-game-data.mjs   (needs python3)
 import { readFileSync } from 'fs';
 import { spawnSync } from 'child_process';
@@ -62,6 +63,21 @@ TOPICS.forEach((t) => {
   if (!GOLF.some((p) => p.topic === t.id)) bad(t.id, 'no golf puzzles');
 });
 if (new Set(GOLF.map((p) => p.id)).size !== GOLF.length) bad('golf', 'two puzzles share an id');
+
+// Every exercise in store.js has its box in index.html, and every link to one works.
+const read = (name) => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+const store = { localStorage: { getItem: () => null, setItem() {}, removeItem() {} } };
+new Function('window', 'location', read('store.js'))(store, { hostname: '' });
+const { LESSONS } = store.C2C;
+const page = read('index.html');
+const onPage = [...page.matchAll(/<article class="exercise" data-ex="(\w+)"/g)].map((m) => m[1]);
+const listed = LESSONS.flatMap((l) => l.exercises.map((e) => e.id));
+if ([...onPage].sort().join() !== [...listed].sort().join()) bad('lessons', 'index.html and store.js list different exercises');
+[...page.matchAll(/data-practice="(.*?)"/g)].forEach((m) => m[1].split(' ').forEach((id) => { if (!listed.includes(id)) bad('notes', 'no exercise ' + id); }));
+GAUNTLET.forEach((q) => {
+  const lesson = LESSONS.find((l) => l.id === q.topic);
+  if (!lesson.soon && !lesson.exercises.some((e) => e.id === q.ex)) bad('gauntlet ' + JSON.stringify(q.code), 'ex should be an exercise in the ' + q.topic + ' lesson');
+});
 
 console.log(problems.length ? problems.join('\n') : `${GAUNTLET.length} gauntlet, ${DAILY.length} daily and ${GOLF.length} golf puzzles all check out`);
 process.exit(problems.length ? 1 : 0);

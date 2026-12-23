@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&amp;family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&amp;display=swap">
-<link rel="stylesheet" href="styles.css?v=6">
-<link rel="stylesheet" href="pages.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="pages.css?v=7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' fill='%23F6F4EF'/%3E%3Crect width='13' height='13' fill='%23F2A93B'/%3E%3Crect x='15' y='15' width='13' height='13' fill='%231C1B19'/%3E%3Crect x='16' y='1' width='11' height='11' fill='none' stroke='%231C1B19' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -25,23 +25,6 @@
 <div id="app-banner" class="app-banner" role="note" hidden></div>
 
 <div class="layout">
-
-<nav class="side-nav" aria-label="Lessons">
-  <p class="nav-label">Lessons</p>
-  <a class="tab-link" href="#print" data-tab="print"><span class="tab-name">Print &amp; Input</span></a>
-  <a class="tab-link" href="#variables" data-tab="variables"><span class="tab-name">Variables</span></a>
-  <a class="tab-link" href="#types" data-tab="types"><span class="tab-name">Data Types</span></a>
-  <a class="tab-link" href="#conditionals" data-tab="conditionals"><span class="tab-name">If / Elif / Else</span></a>
-  <a class="tab-link" href="#loops" data-tab="loops"><span class="tab-name">Loops</span></a>
-  <a class="tab-link" href="#playground" data-tab="playground"><span class="tab-name">Playground</span></a>
-  <a class="tab-link tab-link-join" href="#join" data-tab="join"><span class="tab-name">Join a game</span></a>
-  <p class="nav-label nav-soon-label">More</p>
-  <a class="tab-link" href="#solo"><span class="tab-name">Solo games</span></a>
-  <a class="tab-link" href="#games" data-tab="games"><span class="tab-name">Team games</span></a>
-  <p class="nav-label nav-soon-label">Coming soon</p>
-  <span class="soon">Methods <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
-  <span class="soon">Collections <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
-</nav>
 
 <main id="main">
 
@@ -133,7 +116,7 @@
     <li><h3><a href="#variables">Variables</a></h3><p>Store values, change them, and name them well.</p><p class="count">3 practice exercises</p></li>
     <li><h3><a href="#types">Data Types</a></h3><p>Text, whole numbers, decimals, and switching between them.</p><p class="count">3 practice exercises</p></li>
     <li><h3><a href="#conditionals">If / Elif / Else</a></h3><p>True and False, and making your program decide.</p><p class="count">3 practice exercises</p></li>
-    <li><h3><a href="#loops">Loops</a></h3><p>Repeat things with for and while, and stop them on time.</p><p class="count">10 practice exercises</p></li>
+    <li><h3><a href="#loops">Loops</a></h3><p>Repeat things with for and while, and stop them on time.</p><p class="count">12 practice exercises</p></li>
     <li><h3>Methods</h3><p>Call built-in actions on a value, like .upper(), .replace() and .split().</p><p class="count"><span class="soon-tag">Coming soon</span></p></li>
     <li><h3>Collections</h3><p>Lists, tuples, sets and dictionaries: ways to keep many values together.</p><p class="count"><span class="soon-tag">Coming soon</span></p></li>
     <li><h3>Projects</h3><p>Longer programs you build one step at a time, over several days.</p><p class="count"><span class="soon-tag">Coming soon</span></p></li>
@@ -239,36 +222,35 @@
 
 
 <!-- =================== PRINT & INPUT =================== -->
-<section class="tab-panel" id="tab-print" aria-labelledby="h-print" hidden>
-  <div class="hero">
-    <p class="eyebrow">Lesson</p>
-    <h1 id="h-print">Print &amp; Input</h1>
-    <p class="hero-lede">Make the computer show output with print(), and ask the user questions with input().</p>
-    <div class="chips"><span class="chip">print()</span><span class="chip">strings</span><span class="chip">input()</span><span class="chip">reading errors</span></div>
-  </div>
+<section class="tab-panel lesson" id="tab-print" aria-labelledby="h-print" hidden>
+  <header class="lesson-bar"><h1 id="h-print">Print &amp; Input</h1></header>
+
+  <div class="lesson-cols">
+  <div class="lesson-notes" id="notes-print" role="region" aria-label="Print &amp; Input notes" tabindex="-1">
+  <p class="lesson-lede">Make the computer show output with print(), and ask the user questions with input().</p>
 
   <section class="section">
-    <h2>Reference</h2>
+    <h2>Notes</h2>
     <div class="grid">
-      <div class="card">
+      <div class="card" data-practice="e1">
         <h3>print() displays output</h3>
         <pre class="code"><span class="f">print</span>(<span class="s">"Hello, world!"</span>)</pre>
         <p>Shows: <b>Hello, world!</b> Each print() shows up on its own line.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e2">
         <h3>Strings are text in quotes</h3>
         <pre class="code"><span class="s">"pizza"</span>
 <span class="s">"I love coding!"</span>
 <span class="s">"( ^_^ )"</span></pre>
         <p>Quotes always come in pairs: one to start, one to end.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e3">
         <h3>input() asks a question</h3>
         <pre class="code">name = <span class="f">input</span>(<span class="s">"What is your name? "</span>)
 <span class="f">print</span>(<span class="s">"Hi "</span> + name)</pre>
         <p>The program waits for the user to type and press Enter. Leave a space at the end of your question.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e3">
         <h3>+ joins strings</h3>
         <pre class="code"><span class="f">print</span>(<span class="s">"My name is "</span> + <span class="s">"Maya"</span>)</pre>
         <p>Shows: <b>My name is Maya</b>. Forget the space and you get “My name isMaya”.</p>
@@ -286,56 +268,6 @@
     </div>
   </section>
 
-  <section class="section">
-    <div class="section-head"><h2>Practice</h2><p>Edit the code, press Run, and check the output.</p></div>
-
-    <article class="exercise" data-ex="e1">
-      <div class="ex-head"><span class="badge">Exercise 1</span><h3>Say hello</h3></div>
-      <p class="ex-task">Change the code so it prints your name on one line and your favorite food on the next.</p>
-      <label class="field-label" for="code-e1">Your code</label>
-      <textarea class="editor" id="code-e1" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off">print("Hello, world!")</textarea>
-      <div class="actions">
-        <button type="button" class="btn-run"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Run</button>
-        <button type="button" class="btn-stop" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>Stop</button>
-        <button type="button" class="btn-ghost btn-hint" aria-expanded="false" aria-controls="hint-e1">Hint</button>
-        <button type="button" class="btn-ghost btn-reset">Start over</button>
-      </div>
-      <p class="hint" id="hint-e1" hidden>Use two print() lines, one for each thing. Keep the quotes!</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
-    </article>
-
-    <article class="exercise" data-ex="e2">
-      <div class="ex-head"><span class="badge">Exercise 2</span><h3>Bug hunt</h3></div>
-      <p class="ex-task">This code has <b>two</b> bugs. Run it, read the error, and fix it until it works.</p>
-      <label class="field-label" for="code-e2">Your code</label>
-      <textarea class="editor" id="code-e2" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off">Print("Hi there!)</textarea>
-      <div class="actions">
-        <button type="button" class="btn-run"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Run</button>
-        <button type="button" class="btn-stop" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>Stop</button>
-        <button type="button" class="btn-ghost btn-hint" aria-expanded="false" aria-controls="hint-e2">Hint</button>
-        <button type="button" class="btn-ghost btn-reset">Start over</button>
-      </div>
-      <p class="hint" id="hint-e2" hidden>Look at the first letter, and count the quotation marks.</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
-    </article>
-
-    <article class="exercise" data-ex="e3">
-      <div class="ex-head"><span class="badge">Exercise 3</span><h3>Build a chatbot</h3></div>
-      <p class="ex-task">Add at least two more questions, and make the program reply to each answer.</p>
-      <label class="field-label" for="code-e3">Your code</label>
-      <textarea class="editor" id="code-e3" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off">name = input("What is your name? ")
-print("Nice to meet you, " + name + "!")</textarea>
-      <div class="actions">
-        <button type="button" class="btn-run"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Run</button>
-        <button type="button" class="btn-stop" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>Stop</button>
-        <button type="button" class="btn-ghost btn-hint" aria-expanded="false" aria-controls="hint-e3">Hint</button>
-        <button type="button" class="btn-ghost btn-reset">Start over</button>
-      </div>
-      <p class="hint" id="hint-e3" hidden>Copy the two lines and change the question, like game = input("Favorite game? ").</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
-    </article>
-  </section>
-
   <section class="section vocab-section">
     <h2>Vocab</h2>
     <div class="vocab">
@@ -346,21 +278,79 @@ print("Nice to meet you, " + name + "!")</textarea>
       <span><b>Debugging</b> · finding and fixing bugs</span>
     </div>
   </section>
+  </div>
+
+  <div class="lesson-work">
+    <article class="exercise" data-ex="e1">
+      <h2 class="ex-title">Say hello</h2>
+      <p class="ex-task">Change the code so it prints your name on one line and your favorite food on the next.</p>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e1">Your code</label>
+      <textarea class="editor" id="code-e1" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off">print("Hello, world!")</textarea>
+      <div class="actions">
+        <button type="button" class="btn-run"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Run</button>
+        <button type="button" class="btn-stop" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>Stop</button>
+        <button type="button" class="btn-ghost btn-hint" aria-expanded="false" aria-controls="hint-e1">Hint</button>
+        <button type="button" class="btn-ghost btn-reset">Start over</button>
+      </div>
+      <p class="hint" id="hint-e1" hidden>Use two print() lines, one for each thing. Keep the quotes!</p>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
+    </article>
+
+    <article class="exercise" data-ex="e2">
+      <h2 class="ex-title">Bug hunt</h2>
+      <p class="ex-task">This code has <b>two</b> bugs. Run it, read the error, and fix it until it works.</p>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e2">Your code</label>
+      <textarea class="editor" id="code-e2" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off">Print("Hi there!)</textarea>
+      <div class="actions">
+        <button type="button" class="btn-run"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Run</button>
+        <button type="button" class="btn-stop" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>Stop</button>
+        <button type="button" class="btn-ghost btn-hint" aria-expanded="false" aria-controls="hint-e2">Hint</button>
+        <button type="button" class="btn-ghost btn-reset">Start over</button>
+      </div>
+      <p class="hint" id="hint-e2" hidden>Look at the first letter, and count the quotation marks.</p>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
+    </article>
+
+    <article class="exercise" data-ex="e3">
+      <h2 class="ex-title">Build a chatbot</h2>
+      <p class="ex-task">Add at least two more questions, and make the program reply to each answer.</p>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e3">Your code</label>
+      <textarea class="editor" id="code-e3" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off">name = input("What is your name? ")
+print("Nice to meet you, " + name + "!")</textarea>
+      <div class="actions">
+        <button type="button" class="btn-run"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Run</button>
+        <button type="button" class="btn-stop" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>Stop</button>
+        <button type="button" class="btn-ghost btn-hint" aria-expanded="false" aria-controls="hint-e3">Hint</button>
+        <button type="button" class="btn-ghost btn-reset">Start over</button>
+      </div>
+      <p class="hint" id="hint-e3" hidden>Copy the two lines and change the question, like game = input("Favorite game? ").</p>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
+    </article>
+  </div>
+  </div>
 </section>
 
 <!-- =================== VARIABLES =================== -->
-<section class="tab-panel" id="tab-variables" aria-labelledby="h-variables" hidden>
-  <div class="hero">
-    <p class="eyebrow">Lesson</p>
-    <h1 id="h-variables">Variables</h1>
-    <p class="hero-lede">A variable stores a value so your program can remember it and use it later.</p>
-    <div class="chips"><span class="chip">variables</span><span class="chip">values</span><span class="chip">name vs "name"</span><span class="chip">naming rules</span></div>
-  </div>
+<section class="tab-panel lesson" id="tab-variables" aria-labelledby="h-variables" hidden>
+  <header class="lesson-bar"><h1 id="h-variables">Variables</h1></header>
+
+  <div class="lesson-cols">
+  <div class="lesson-notes" id="notes-variables" role="region" aria-label="Variables notes" tabindex="-1">
+  <p class="lesson-lede">A variable stores a value so your program can remember it and use it later.</p>
 
   <section class="section">
-    <h2>Reference</h2>
+    <h2>Notes</h2>
     <div class="grid">
-      <div class="card">
+      <div class="card" data-practice="e5">
         <h3>A variable stores a value</h3>
         <div class="box-diagram">
           <div class="box" aria-hidden="true"><span class="box-label">name</span><span class="box-value">"Maya"</span></div>
@@ -369,21 +359,21 @@ print("Nice to meet you, " + name + "!")</textarea>
         </div>
         <p>Variable name on the left, value on the right. Read = as “stores”.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e5">
         <h3>Quotes change everything</h3>
         <pre class="code">name = <span class="s">"Maya"</span>
 <span class="f">print</span>(name)      <span class="c"># Maya</span>
 <span class="f">print</span>(<span class="s">"name"</span>)    <span class="c"># name</span></pre>
         <p>No quotes: use what’s in the box. Quotes: print the exact text.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e4">
         <h3>A new value replaces the old one</h3>
         <pre class="code">food = <span class="s">"pizza"</span>
 food = <span class="s">"tacos"</span>
 <span class="f">print</span>(food)      <span class="c"># tacos</span></pre>
         <p>A variable holds one value at a time: the newest one.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e6">
         <h3>Naming rules</h3>
         <ul>
           <li>No spaces: use <code>my_name</code></li>
@@ -404,20 +394,29 @@ food = <span class="s">"tacos"</span>
     </div>
   </section>
 
-  <section class="section">
-    <div class="section-head"><h2>Practice</h2><p>Edit the code, press Run, and check the output.</p></div>
+  <section class="section vocab-section">
+    <h2>Vocab</h2>
+    <div class="vocab">
+      <span><b>Variable</b> · a name that stores a value</span>
+      <span><b>Value</b> · the information stored</span>
+      <span><b>=</b> · stores a value in a variable</span>
+    </div>
+  </section>
+  </div>
 
+  <div class="lesson-work">
     <article class="exercise" data-ex="e4">
-      <div class="ex-head"><span class="badge">Exercise 1</span><h3>Predict, then run</h3></div>
+      <h2 class="ex-title">Predict, then run</h2>
       <p class="ex-task">Before you press Run, type what you think this code will print.</p>
-      <label class="field-label" for="code-e4">Your code</label>
-      <textarea class="editor" id="code-e4" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off">snack = "chips"
-snack = "popcorn"
-print(snack)</textarea>
       <div class="field">
         <label class="field-label" for="guess-e4">My prediction</label>
         <input class="guess" id="guess-e4" type="text" placeholder="I think it will print…" autocomplete="off">
       </div>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e4">Your code</label>
+      <textarea class="editor" id="code-e4" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off">snack = "chips"
+snack = "popcorn"
+print(snack)</textarea>
       <div class="actions">
         <button type="button" class="btn-run"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Run</button>
         <button type="button" class="btn-stop" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>Stop</button>
@@ -425,13 +424,16 @@ print(snack)</textarea>
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e4" hidden>How many values can one box hold at a time?</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
 
     <article class="exercise" data-ex="e5">
-      <div class="ex-head"><span class="badge">Exercise 2</span><h3>All about me</h3></div>
+      <h2 class="ex-title">All about me</h2>
       <p class="ex-task">Make variables for your favorite food and game, print them, then change a value and run it again.</p>
-      <label class="field-label" for="code-e5">Your code</label>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e5">Your code</label>
       <textarea class="editor" id="code-e5" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off">food = "tacos"
 game = "Minecraft"
 print("I love " + food)
@@ -443,13 +445,16 @@ print("I play " + game)</textarea>
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e5" hidden>Only change the part inside the quotes on the right of the = sign.</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
 
     <article class="exercise" data-ex="e6">
-      <div class="ex-head"><span class="badge">Exercise 3</span><h3>Mad Libs</h3></div>
+      <h2 class="ex-title">Mad Libs</h2>
       <p class="ex-task">Ask for more words and write your own silly story with at least three print() lines.</p>
-      <label class="field-label" for="code-e6">Your code</label>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e6">Your code</label>
       <textarea class="editor" id="code-e6" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off">animal = input("Name an animal: ")
 adjective = input("Give me an adjective: ")
 food = input("Name a food: ")
@@ -463,38 +468,31 @@ print("It ate everyone's " + food + "!")</textarea>
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e6" hidden>Try asking for a place, a number, or an action word. Watch the spaces inside your quotes.</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
-  </section>
-
-  <section class="section vocab-section">
-    <h2>Vocab</h2>
-    <div class="vocab">
-      <span><b>Variable</b> · a name that stores a value</span>
-      <span><b>Value</b> · the information stored</span>
-      <span><b>=</b> · stores a value in a variable</span>
-    </div>
-  </section>
+  </div>
+  </div>
 </section>
 
 <!-- =================== DATA TYPES =================== -->
-<section class="tab-panel" id="tab-types" aria-labelledby="h-types" hidden>
-  <div class="hero">
-    <p class="eyebrow">Lesson</p>
-    <h1 id="h-types">Data Types</h1>
-    <p class="hero-lede">Every value has a type. The type decides what you can do with it, like math or joining text.</p>
-    <div class="chips"><span class="chip">strings, integers, floats</span><span class="chip">math operators</span><span class="chip">int()</span><span class="chip">str()</span></div>
-  </div>
+<section class="tab-panel lesson" id="tab-types" aria-labelledby="h-types" hidden>
+  <header class="lesson-bar"><h1 id="h-types">Data Types</h1></header>
+
+  <div class="lesson-cols">
+  <div class="lesson-notes" id="notes-types" role="region" aria-label="Data Types notes" tabindex="-1">
+  <p class="lesson-lede">Every value has a type. The type decides what you can do with it, like math or joining text.</p>
 
   <section class="section">
-    <h2>Reference</h2>
+    <h2>Notes</h2>
     <div class="grid grid-small">
       <div class="card"><h3 class="type-name">String</h3><p class="type-ex str">"hello"  "42"</p><p>Text in quotes, even if it looks like a number.</p></div>
       <div class="card"><h3 class="type-name">Integer</h3><p class="type-ex num">12  500  -3</p><p>A whole number. No quotes.</p></div>
       <div class="card"><h3 class="type-name">Float</h3><p class="type-ex num">3.5  9.99</p><p>A number with a decimal point.</p></div>
     </div>
     <div class="grid">
-      <div class="card">
+      <div class="card" data-practice="e7">
         <h3>Math operators</h3>
         <pre class="code"><span class="f">print</span>(<span class="n">5</span> + <span class="n">3</span>)    <span class="c"># 8   add</span>
 <span class="f">print</span>(<span class="n">9</span> - <span class="n">4</span>)    <span class="c"># 5   subtract</span>
@@ -502,19 +500,19 @@ print("It ate everyone's " + food + "!")</textarea>
 <span class="f">print</span>(<span class="n">7</span> / <span class="n">2</span>)    <span class="c"># 3.5 divide</span></pre>
         <p>Multiply is a star <b>*</b>, not an x.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e8">
         <h3>Same +, different jobs</h3>
         <pre class="code"><span class="f">print</span>(<span class="s">"5"</span> + <span class="s">"5"</span>)  <span class="c"># 55</span>
 <span class="f">print</span>(<span class="n">5</span> + <span class="n">5</span>)      <span class="c"># 10</span></pre>
         <p>Strings get glued together. Integers get added.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e8">
         <h3>input() always gives a string</h3>
         <pre class="code">age = <span class="n">int</span>(<span class="f">input</span>(<span class="s">"Age? "</span>))
 <span class="f">print</span>(age + <span class="n">1</span>)</pre>
         <p><b>int()</b> turns the typed text into a number so you can do math.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e9">
         <h3>str() for sentences</h3>
         <pre class="code"><span class="f">print</span>(<span class="s">"You are "</span> + <span class="n">str</span>(age))</pre>
         <p><b>str()</b> turns a number back into text so + can join it to a sentence.</p>
@@ -531,13 +529,24 @@ print("It ate everyone's " + food + "!")</textarea>
     </div>
   </section>
 
-  <section class="section">
-    <div class="section-head"><h2>Practice</h2><p>Edit the code, press Run, and check the output.</p></div>
+  <section class="section vocab-section">
+    <h2>Vocab</h2>
+    <div class="vocab">
+      <span><b>Data type</b> · the kind of value</span>
+      <span><b>Integer</b> · a whole number</span>
+      <span><b>Float</b> · a decimal number</span>
+      <span><b>Operator</b> · a math symbol</span>
+      <span><b>int() / str()</b> · change a value’s type</span>
+    </div>
+  </section>
+  </div>
 
+  <div class="lesson-work">
     <article class="exercise" data-ex="e7">
-      <div class="ex-head"><span class="badge">Exercise 1</span><h3>Calculator challenge</h3></div>
+      <h2 class="ex-title">Calculator challenge</h2>
       <p class="ex-task">How many seconds are in one day? Then add a line that works out how many are in a week.</p>
-      <label class="field-label" for="code-e7">Your code</label>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e7">Your code</label>
       <textarea class="editor" id="code-e7" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off">print(60 * 60 * 24)</textarea>
       <div class="actions">
         <button type="button" class="btn-run"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Run</button>
@@ -546,13 +555,16 @@ print("It ate everyone's " + food + "!")</textarea>
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e7" hidden>A week has 7 days. Multiply one more time!</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
 
     <article class="exercise" data-ex="e8">
-      <div class="ex-head"><span class="badge">Exercise 2</span><h3>Fix the type error</h3></div>
+      <h2 class="ex-title">Fix the type error</h2>
       <p class="ex-task">Run this and read the error. Then use int() to fix it so it prints your age next year.</p>
-      <label class="field-label" for="code-e8">Your code</label>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e8">Your code</label>
       <textarea class="editor" id="code-e8" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off">age = input("How old are you? ")
 print(age + 1)</textarea>
       <div class="actions">
@@ -562,13 +574,16 @@ print(age + 1)</textarea>
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e8" hidden>Wrap the whole input(...) inside int( ). Count your parentheses!</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
 
     <article class="exercise" data-ex="e9">
-      <div class="ex-head"><span class="badge">Exercise 3</span><h3>Future Me calculator</h3></div>
+      <h2 class="ex-title">Future Me calculator</h2>
       <p class="ex-task">Run it, then add your own facts, like your age in months or in 50 years.</p>
-      <label class="field-label" for="code-e9">Your code</label>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e9">Your code</label>
       <textarea class="editor" id="code-e9" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off">name = input("What is your name? ")
 age = int(input("How old are you? "))
 
@@ -582,49 +597,40 @@ print("You have been alive about " + str(age * 365) + " days!")</textarea>
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e9" hidden>Do the math first, like age * 12, then wrap it in str() to add it to your sentence.</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
-  </section>
-
-  <section class="section vocab-section">
-    <h2>Vocab</h2>
-    <div class="vocab">
-      <span><b>Data type</b> · the kind of value</span>
-      <span><b>Integer</b> · a whole number</span>
-      <span><b>Float</b> · a decimal number</span>
-      <span><b>Operator</b> · a math symbol</span>
-      <span><b>int() / str()</b> · change a value’s type</span>
-    </div>
-  </section>
+  </div>
+  </div>
 </section>
 
 <!-- =================== IF / ELIF / ELSE =================== -->
-<section class="tab-panel" id="tab-conditionals" aria-labelledby="h-conditionals" hidden>
-  <div class="hero">
-    <p class="eyebrow">Lesson</p>
-    <h1 id="h-conditionals">If / Elif / Else</h1>
-    <p class="hero-lede">Teach your program to make decisions. First, meet booleans: values that can only be True or False.</p>
-    <div class="chips"><span class="chip">booleans</span><span class="chip">comparisons</span><span class="chip">if / else</span><span class="chip">elif</span><span class="chip">indenting</span></div>
-  </div>
+<section class="tab-panel lesson" id="tab-conditionals" aria-labelledby="h-conditionals" hidden>
+  <header class="lesson-bar"><h1 id="h-conditionals">If / Elif / Else</h1></header>
+
+  <div class="lesson-cols">
+  <div class="lesson-notes" id="notes-conditionals" role="region" aria-label="If / Elif / Else notes" tabindex="-1">
+  <p class="lesson-lede">Teach your program to make decisions. First, meet booleans: values that can only be True or False.</p>
 
   <section class="section">
-    <h2>Part 1: Booleans</h2>
+    <h2>Booleans</h2>
     <div class="grid">
-      <div class="card">
+      <div class="card" data-practice="e10">
         <h3>A boolean is True or False</h3>
         <div class="bool-pills"><span class="bool bool-true">True</span><span class="bool bool-false">False</span></div>
         <pre class="code">is_raining = <span class="n">True</span>
 has_homework = <span class="n">False</span></pre>
         <p>A new data type with only two values. No quotes, and always a capital T or F.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e10">
         <h3>Comparisons give a boolean</h3>
         <pre class="code"><span class="f">print</span>(<span class="n">5</span> &gt; <span class="n">3</span>)          <span class="c"># True</span>
 <span class="f">print</span>(<span class="n">10</span> == <span class="n">2</span>)        <span class="c"># False</span>
 <span class="f">print</span>(<span class="s">"cat"</span> == <span class="s">"cat"</span>)  <span class="c"># True</span></pre>
         <p>Python checks the comparison and answers True or False.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e10">
         <h3>Comparison operators</h3>
         <div class="ops">
           <p><code>==</code> equal to</p>
@@ -640,16 +646,16 @@ has_homework = <span class="n">False</span></pre>
   </section>
 
   <section class="section">
-    <h2>Part 2: Making decisions</h2>
+    <h2>Making decisions</h2>
     <div class="grid">
-      <div class="card">
+      <div class="card" data-practice="e11">
         <h3>if runs code when it’s True</h3>
         <pre class="code">answer = <span class="f">input</span>(<span class="s">"Like pizza? "</span>)
 <span class="k">if</span> answer == <span class="s">"yes"</span>:
     <span class="f">print</span>(<span class="s">"Same!"</span>)</pre>
         <p>If the condition is True, the indented code runs. If it’s False, Python skips it.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e11">
         <h3>else is the backup plan</h3>
         <pre class="code"><span class="k">if</span> answer == <span class="s">"yes"</span>:
     <span class="f">print</span>(<span class="s">"Same!"</span>)
@@ -657,7 +663,7 @@ has_homework = <span class="n">False</span></pre>
     <span class="f">print</span>(<span class="s">"More for me!"</span>)</pre>
         <p>else runs when the if is False. One of the two always runs.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e12">
         <h3>elif adds more choices</h3>
         <pre class="code"><span class="k">if</span> score &gt;= <span class="n">90</span>:
     <span class="f">print</span>(<span class="s">"Amazing!"</span>)
@@ -667,7 +673,7 @@ has_homework = <span class="n">False</span></pre>
     <span class="f">print</span>(<span class="s">"Keep practicing!"</span>)</pre>
         <p>Python checks from top to bottom and runs only the <b>first</b> one that’s True.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e12">
         <h3>The two rules</h3>
         <ul>
           <li>End the if, elif or else line with a colon <b>:</b></li>
@@ -690,21 +696,32 @@ has_homework = <span class="n">False</span></pre>
     </div>
   </section>
 
-  <section class="section">
-    <div class="section-head"><h2>Practice</h2><p>Edit the code, press Run, and check the output.</p></div>
+  <section class="section vocab-section">
+    <h2>Vocab</h2>
+    <div class="vocab">
+      <span><b>Boolean</b> · a value that is True or False</span>
+      <span><b>Condition</b> · a question with a True/False answer</span>
+      <span><b>Comparison operator</b> · ==, !=, &gt;, &lt;</span>
+      <span><b>if / elif / else</b> · choose which code runs</span>
+      <span><b>Indent</b> · spaces that put code inside an if</span>
+    </div>
+  </section>
+  </div>
 
+  <div class="lesson-work">
     <article class="exercise" data-ex="e10">
-      <div class="ex-head"><span class="badge">Exercise 1</span><h3>True or False?</h3></div>
+      <h2 class="ex-title">True or False?</h2>
       <p class="ex-task">Predict each line before you run it. Then write two comparisons of your own.</p>
-      <label class="field-label" for="code-e10">Your code</label>
-      <textarea class="editor" id="code-e10" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off">print(7 > 3)
-print(5 == 6)
-print("dog" == "dog")
-print(10 != 10)</textarea>
       <div class="field">
         <label class="field-label" for="guess-e10">My prediction</label>
         <input class="guess" id="guess-e10" type="text" placeholder="True, False, …" autocomplete="off">
       </div>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e10">Your code</label>
+      <textarea class="editor" id="code-e10" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off">print(7 > 3)
+print(5 == 6)
+print("dog" == "dog")
+print(10 != 10)</textarea>
       <div class="actions">
         <button type="button" class="btn-run"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Run</button>
         <button type="button" class="btn-stop" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>Stop</button>
@@ -712,13 +729,16 @@ print(10 != 10)</textarea>
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e10" hidden>!= means “not equal.” Is 10 not equal to 10?</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
 
     <article class="exercise" data-ex="e11">
-      <div class="ex-head"><span class="badge">Exercise 2</span><h3>Secret password</h3></div>
+      <h2 class="ex-title">Secret password</h2>
       <p class="ex-task">Run it twice: once with the right password and once with a wrong one. Then change the password and the messages.</p>
-      <label class="field-label" for="code-e11">Your code</label>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e11">Your code</label>
       <textarea class="editor" id="code-e11" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off">password = input("Enter the password: ")
 
 if password == "python123":
@@ -732,13 +752,16 @@ else:
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e11" hidden>The password has to match exactly, including capitals. Keep the colons and the indents.</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
 
     <article class="exercise" data-ex="e12">
-      <div class="ex-head"><span class="badge">Exercise 3</span><h3>Weather helper</h3></div>
+      <h2 class="ex-title">Weather helper</h2>
       <p class="ex-task">Try different temperatures. Then add another elif for snow weather, like below 32.</p>
-      <label class="field-label" for="code-e12">Your code</label>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e12">Your code</label>
       <textarea class="editor" id="code-e12" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off">temp = int(input("What's the temperature? "))
 
 if temp > 85:
@@ -754,60 +777,51 @@ else:
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e12" hidden>Order matters! Put your new check before the else, and think about which check Python reaches first.</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
-  </section>
-
-  <section class="section vocab-section">
-    <h2>Vocab</h2>
-    <div class="vocab">
-      <span><b>Boolean</b> · a value that is True or False</span>
-      <span><b>Condition</b> · a question with a True/False answer</span>
-      <span><b>Comparison operator</b> · ==, !=, &gt;, &lt;</span>
-      <span><b>if / elif / else</b> · choose which code runs</span>
-      <span><b>Indent</b> · spaces that put code inside an if</span>
-    </div>
-  </section>
+  </div>
+  </div>
 </section>
 
 <!-- =================== LOOPS =================== -->
-<section class="tab-panel" id="tab-loops" aria-labelledby="h-loops" hidden>
-  <div class="hero">
-    <p class="eyebrow">Lesson</p>
-    <h1 id="h-loops">Loops</h1>
-    <p class="hero-lede">Make Python repeat things for you. A for loop repeats a set number of times. A while loop repeats until something changes.</p>
-    <div class="chips"><span class="chip">for loops</span><span class="chip">range()</span><span class="chip">while loops</span><span class="chip">counters</span><span class="chip">infinite loops</span></div>
-  </div>
+<section class="tab-panel lesson" id="tab-loops" aria-labelledby="h-loops" hidden>
+  <header class="lesson-bar"><h1 id="h-loops">Loops</h1></header>
+
+  <div class="lesson-cols">
+  <div class="lesson-notes" id="notes-loops" role="region" aria-label="Loops notes" tabindex="-1">
+  <p class="lesson-lede">Make Python repeat things for you. A for loop repeats a set number of times. A while loop repeats until something changes.</p>
 
   <section class="section">
-    <h2>Part 1: for loops</h2>
+    <h2>for loops</h2>
     <div class="grid">
-      <div class="card">
+      <div class="card" data-practice="e13">
         <h3>A for loop repeats code</h3>
         <pre class="code"><span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">3</span>):
     <span class="f">print</span>(<span class="s">"Hip hip hooray!"</span>)</pre>
         <p>The indented line runs 3 times. Like if, the loop line ends with a colon and the code inside is indented.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e13 e15">
         <h3>range() counts for you</h3>
         <pre class="code"><span class="f">range</span>(<span class="n">5</span>)         <span class="c"># 0 1 2 3 4</span>
 <span class="f">range</span>(<span class="n">1</span>, <span class="n">6</span>)      <span class="c"># 1 2 3 4 5</span>
 <span class="f">range</span>(<span class="n">0</span>, <span class="n">11</span>, <span class="n">2</span>)  <span class="c"># 0 2 4 6 8 10</span></pre>
         <p>range starts at 0 unless you say otherwise, and it <b>stops before</b> the last number. The third number is the step size.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e14 e16">
         <h3>The loop variable changes each time</h3>
         <pre class="code"><span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, <span class="n">4</span>):
     <span class="f">print</span>(<span class="s">"Round "</span> + <span class="n">str</span>(i))</pre>
         <p>Prints Round 1, Round 2, Round 3. Each trip through the loop is called an <b>iteration</b>.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e23">
         <h3>Loop through a string</h3>
         <pre class="code"><span class="k">for</span> letter <span class="k">in</span> <span class="s">"cat"</span>:
     <span class="f">print</span>(letter)</pre>
         <p>Prints c, then a, then t. A for loop can go through each letter of a string.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e18">
         <h3>Keep a running total</h3>
         <pre class="code">total = <span class="n">0</span>
 <span class="k">for</span> n <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, <span class="n">6</span>):
@@ -819,9 +833,9 @@ else:
   </section>
 
   <section class="section">
-    <h2>Part 2: while loops</h2>
+    <h2>while loops</h2>
     <div class="grid">
-      <div class="card">
+      <div class="card" data-practice="e19">
         <h3>while repeats while it’s True</h3>
         <pre class="code">count = <span class="n">3</span>
 <span class="k">while</span> count &gt; <span class="n">0</span>:
@@ -830,7 +844,7 @@ else:
 <span class="f">print</span>(<span class="s">"Liftoff!"</span>)</pre>
         <p>Python checks the condition before every trip. When it becomes False, the loop ends.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e20">
         <h3>Watch out for infinite loops</h3>
         <pre class="code">count = <span class="n">3</span>
 <span class="k">while</span> count &gt; <span class="n">0</span>:
@@ -838,7 +852,7 @@ else:
     <span class="c"># forgot: count = count - 1</span></pre>
         <p>If nothing changes, the condition stays True forever. Press <b>Stop</b> to end it, then fix your code.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e21">
         <h3>Repeat until the user gets it right</h3>
         <pre class="code">password = <span class="s">""</span>
 <span class="k">while</span> password != <span class="s">"python"</span>:
@@ -846,7 +860,7 @@ else:
 <span class="f">print</span>(<span class="s">"Welcome!"</span>)</pre>
         <p>The loop keeps asking until the answer matches.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e24">
         <h3>break leaves a loop early</h3>
         <pre class="code"><span class="k">while</span> <span class="n">True</span>:
     word = <span class="f">input</span>(<span class="s">"Say something: "</span>)
@@ -855,7 +869,7 @@ else:
     <span class="f">print</span>(<span class="s">"You said "</span> + word)</pre>
         <p><b>while True</b> would run forever, so <b>break</b> is the way out.</p>
       </div>
-      <div class="card">
+      <div class="card" data-practice="e22">
         <h3>for or while?</h3>
         <ul>
           <li><b>for</b>: you know how many times. “Do this 10 times.”</li>
@@ -877,19 +891,32 @@ else:
     </div>
   </section>
 
-  <section class="section">
-    <div class="section-head"><h2>Practice: for loops</h2><p>Edit the code, press Run, and check the output.</p></div>
+  <section class="section vocab-section">
+    <h2>Vocab</h2>
+    <div class="vocab">
+      <span><b>Loop</b> · code that repeats</span>
+      <span><b>Iteration</b> · one trip through a loop</span>
+      <span><b>for loop</b> · repeats a set number of times</span>
+      <span><b>while loop</b> · repeats while a condition is True</span>
+      <span><b>range()</b> · makes a list of numbers to count with</span>
+      <span><b>Infinite loop</b> · a loop that never ends</span>
+      <span><b>break</b> · jumps out of a loop</span>
+    </div>
+  </section>
+  </div>
 
+  <div class="lesson-work">
     <article class="exercise" data-ex="e13">
-      <div class="ex-head"><span class="badge">Exercise 1</span><h3>Predict the count</h3></div>
+      <h2 class="ex-title">Predict the count</h2>
       <p class="ex-task">Before you press Run, type what you think this loop will print.</p>
-      <label class="field-label" for="code-e13">Your code</label>
-      <textarea class="editor" id="code-e13" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off">for i in range(4):
-    print(i)</textarea>
       <div class="field">
         <label class="field-label" for="guess-e13">My prediction</label>
         <input class="guess" id="guess-e13" type="text" placeholder="I think it will print…" autocomplete="off">
       </div>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e13">Your code</label>
+      <textarea class="editor" id="code-e13" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off">for i in range(4):
+    print(i)</textarea>
       <div class="actions">
         <button type="button" class="btn-run"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Run</button>
         <button type="button" class="btn-stop" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>Stop</button>
@@ -897,13 +924,16 @@ else:
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e13" hidden>range(4) starts at 0 and stops before 4.</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
 
     <article class="exercise" data-ex="e14">
-      <div class="ex-head"><span class="badge">Exercise 2</span><h3>Team cheer</h3></div>
+      <h2 class="ex-title">Team cheer</h2>
       <p class="ex-task">Make the cheer repeat 10 times. Then make each line show its number, like “Go team! #1”.</p>
-      <label class="field-label" for="code-e14">Your code</label>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e14">Your code</label>
       <textarea class="editor" id="code-e14" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off">for i in range(3):
     print("Go team!")</textarea>
       <div class="actions">
@@ -913,13 +943,16 @@ else:
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e14" hidden>Use range(1, 11) so i goes from 1 to 10, then join it with "Go team! #" + str(i).</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
 
     <article class="exercise" data-ex="e15">
-      <div class="ex-head"><span class="badge">Exercise 3</span><h3>Count it out</h3></div>
+      <h2 class="ex-title">Count it out</h2>
       <p class="ex-task">Change the range so it counts from 1 to 10. Then make it count only even numbers: 2, 4, 6, 8, 10.</p>
-      <label class="field-label" for="code-e15">Your code</label>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e15">Your code</label>
       <textarea class="editor" id="code-e15" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off">for i in range(1, 6):
     print(i)</textarea>
       <div class="actions">
@@ -929,13 +962,16 @@ else:
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e15" hidden>range stops before the second number. For evens, add a third number: the step, range(2, 11, 2).</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
 
     <article class="exercise" data-ex="e16">
-      <div class="ex-head"><span class="badge">Exercise 4</span><h3>Times table machine</h3></div>
+      <h2 class="ex-title">Times table machine</h2>
       <p class="ex-task">Run it with your favorite number. Then change it to go all the way up to 12.</p>
-      <label class="field-label" for="code-e16">Your code</label>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e16">Your code</label>
       <textarea class="editor" id="code-e16" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off">num = int(input("Pick a number: "))
 for i in range(1, 11):
     print(str(num) + " x " + str(i) + " = " + str(num * i))</textarea>
@@ -946,13 +982,35 @@ for i in range(1, 11):
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e16" hidden>To include 12, the range has to stop at 13.</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
+    </article>
+
+    <article class="exercise" data-ex="e23">
+      <h2 class="ex-title">Spell it out</h2>
+      <p class="ex-task">Change the word to your name. Then turn it into a cheer, so each line says “Give me a” before the letter.</p>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e23">Your code</label>
+      <textarea class="editor" id="code-e23" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off">for letter in "cat":
+    print(letter)</textarea>
+      <div class="actions">
+        <button type="button" class="btn-run"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Run</button>
+        <button type="button" class="btn-stop" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>Stop</button>
+        <button type="button" class="btn-ghost btn-hint" aria-expanded="false" aria-controls="hint-e23">Hint</button>
+        <button type="button" class="btn-ghost btn-reset">Start over</button>
+      </div>
+      <p class="hint" id="hint-e23" hidden>Join the words to the letter inside print(): "Give me a " + letter. Keep the space before the last quote.</p>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
 
     <article class="exercise" data-ex="e17">
-      <div class="ex-head"><span class="badge">Exercise 5</span><h3>Loop bug hunt</h3></div>
+      <h2 class="ex-title">Loop bug hunt</h2>
       <p class="ex-task">This loop has <b>three</b> bugs. Fix them one at a time until it prints Loop 0 through Loop 4.</p>
-      <label class="field-label" for="code-e17">Your code</label>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e17">Your code</label>
       <textarea class="editor" id="code-e17" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off">for i in range(5)
 print("Loop " + i)</textarea>
       <div class="actions">
@@ -962,13 +1020,16 @@ print("Loop " + i)</textarea>
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e17" hidden>Look for a missing colon, a missing indent, and a number being joined to a string.</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
 
     <article class="exercise" data-ex="e18">
-      <div class="ex-head"><span class="badge">Exercise 6</span><h3>Add it all up</h3></div>
+      <h2 class="ex-title">Add it all up</h2>
       <p class="ex-task">This adds the numbers from 1 to 10. Change it to add up every number from 1 to 100. Can you guess the answer first?</p>
-      <label class="field-label" for="code-e18">Your code</label>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e18">Your code</label>
       <textarea class="editor" id="code-e18" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off">total = 0
 for n in range(1, 11):
     total = total + n
@@ -980,17 +1041,16 @@ print("The total is " + str(total))</textarea>
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e18" hidden>Only one number needs to change. What should the range stop at to include 100?</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
-  </section>
-
-  <section class="section">
-    <div class="section-head"><h2>Practice: while loops</h2><p>If a program never ends, press Stop.</p></div>
 
     <article class="exercise" data-ex="e19">
-      <div class="ex-head"><span class="badge">Exercise 7</span><h3>Rocket countdown</h3></div>
+      <h2 class="ex-title">Rocket countdown</h2>
       <p class="ex-task">Make the countdown start at 10. Then make it count down by 2s instead.</p>
-      <label class="field-label" for="code-e19">Your code</label>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e19">Your code</label>
       <textarea class="editor" id="code-e19" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off">count = 5
 while count > 0:
     print(count)
@@ -1003,13 +1063,16 @@ print("Liftoff!")</textarea>
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e19" hidden>Change the starting value of count. To count by 2s, change how much you subtract each time.</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
 
     <article class="exercise" data-ex="e20">
-      <div class="ex-head"><span class="badge">Exercise 8</span><h3>Fix the infinite loop</h3></div>
+      <h2 class="ex-title">Fix the infinite loop</h2>
       <p class="ex-task">Run this, then press <b>Stop</b> because it never ends! Add one line so the player loses a life each time.</p>
-      <label class="field-label" for="code-e20">Your code</label>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e20">Your code</label>
       <textarea class="editor" id="code-e20" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off">lives = 3
 while lives > 0:
     print("You have " + str(lives) + " lives left")
@@ -1021,13 +1084,16 @@ print("Game over!")</textarea>
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e20" hidden>Inside the loop (indented), add lives = lives - 1.</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
 
     <article class="exercise" data-ex="e21">
-      <div class="ex-head"><span class="badge">Exercise 9</span><h3>The locked door</h3></div>
+      <h2 class="ex-title">The locked door</h2>
       <p class="ex-task">Try some wrong passwords before the right one. Then add a print inside the loop that says “Wrong! Try again.”</p>
-      <label class="field-label" for="code-e21">Your code</label>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e21">Your code</label>
       <textarea class="editor" id="code-e21" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off">password = ""
 while password != "open sesame":
     password = input("Say the password: ")
@@ -1039,13 +1105,36 @@ print("The door creaks open...")</textarea>
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e21" hidden>To print only for wrong answers, use an if inside the loop: if password != "open sesame":</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
+    </article>
+
+    <article class="exercise" data-ex="e24">
+      <h2 class="ex-title">Echo bot</h2>
+      <p class="ex-task">This bot repeats you forever, so press <b>Stop</b> to end it. Make it end by itself when you type quit, and then print “Goodbye!”.</p>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e24">Your code</label>
+      <textarea class="editor" id="code-e24" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off">while True:
+    word = input("Say something: ")
+    print("You said " + word)</textarea>
+      <div class="actions">
+        <button type="button" class="btn-run"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Run</button>
+        <button type="button" class="btn-stop" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>Stop</button>
+        <button type="button" class="btn-ghost btn-hint" aria-expanded="false" aria-controls="hint-e24">Hint</button>
+        <button type="button" class="btn-ghost btn-reset">Start over</button>
+      </div>
+      <p class="hint" id="hint-e24" hidden>Before the print, add if word == "quit": and put break on the next line, indented one more step. Put print("Goodbye!") after the loop, with no indent.</p>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
 
     <article class="exercise" data-ex="e22">
-      <div class="ex-head"><span class="badge">Exercise 10</span><h3>Challenge: Guess the Number</h3></div>
+      <h2 class="ex-title">Guess the Number</h2>
       <p class="ex-task">Play it, then make it better: count how many guesses it took. <b>Bonus:</b> make the secret number random by changing the first two lines to <code>import random</code> and <code>secret = random.randint(1, 10)</code>.</p>
-      <label class="field-label" for="code-e22">Your code</label>
+      <div class="ex-box">
+      <label class="sr-only" for="code-e22">Your code</label>
       <textarea class="editor" id="code-e22" rows="11" spellcheck="false" autocapitalize="off" autocomplete="off">secret = 7
 guess = 0
 
@@ -1064,22 +1153,12 @@ print("You got it!")</textarea>
         <button type="button" class="btn-ghost btn-reset">Start over</button>
       </div>
       <p class="hint" id="hint-e22" hidden>Make a variable tries = 0 before the loop, add 1 to it inside the loop, and print it at the end with str(tries).</p>
-      <div class="output" hidden><p class="output-label">Output</p><pre class="output-text" aria-live="polite"></pre></div>
+      <div class="ex-verdict" role="status"></div>
+      <div class="output"><p class="output-label">Output</p><pre class="output-text" aria-live="polite"><span class="muted">Press Run to see what your code prints.</span></pre></div>
+      </div>
     </article>
-  </section>
-
-  <section class="section vocab-section">
-    <h2>Vocab</h2>
-    <div class="vocab">
-      <span><b>Loop</b> · code that repeats</span>
-      <span><b>Iteration</b> · one trip through a loop</span>
-      <span><b>for loop</b> · repeats a set number of times</span>
-      <span><b>while loop</b> · repeats while a condition is True</span>
-      <span><b>range()</b> · makes a list of numbers to count with</span>
-      <span><b>Infinite loop</b> · a loop that never ends</span>
-      <span><b>break</b> · jumps out of a loop</span>
-    </div>
-  </section>
+  </div>
+  </div>
 </section>
 
 <!-- =================== GAME ROOM =================== -->
@@ -1164,14 +1243,15 @@ while count &gt; 0:
   <p><a href="#privacy">Privacy</a></p>
 </footer>
 
-<script src="store.js?v=6"></script>
-<script src="app.js?v=6"></script>
-<script src="game-data.js?v=6"></script>
-<script src="cloud.js?v=6"></script>
-<script src="games.js?v=6"></script>
-<script src="live.js?v=6"></script>
-<script src="pages.js?v=6"></script>
-<script src="admin.js?v=6"></script>
-<script src="solo.js?v=6"></script>
+<script src="store.js?v=7"></script>
+<script src="app.js?v=7"></script>
+<script src="game-data.js?v=7"></script>
+<script src="cloud.js?v=7"></script>
+<script src="games.js?v=7"></script>
+<script src="live.js?v=7"></script>
+<script src="pages.js?v=7"></script>
+<script src="lesson.js?v=7"></script>
+<script src="admin.js?v=7"></script>
+<script src="solo.js?v=7"></script>
 </body>
 </html>
