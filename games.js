@@ -227,6 +227,10 @@
   }
 
   // ------------------------------------------------------------------ menu
+  const COMING_SOON = [
+    ["Code Scramble", "Put mixed-up lines back in order, indents and all."],
+    ["Saboteur", "Plant one sneaky bug in the code, then race to find the other team's."],
+  ];
   function renderMenu() {
     stageRoot = app;
     document.getElementById("tab-games").classList.remove("is-playing");
@@ -244,7 +248,9 @@
           h("span", { class: "game-card-icon" }, icon("board", 28)),
           h("h2", { text: "Projector scoreboard" }),
           h("p", { text: "Team scores, a big timer, and a place to check codes." }),
-          h("span", { class: "game-card-go", text: "Open →" }))
+          h("span", { class: "game-card-go", text: "Open →" })),
+        COMING_SOON.map(([title, blurb]) => h("div", { class: "game-card game-card-soon" },
+          h("h2", { text: title }), h("p", { text: blurb }), h("p", {}, h("span", { class: "soon-tag", text: "Coming soon" }))))
       )
     );
   }
