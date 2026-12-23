@@ -61,6 +61,14 @@ someone from logging in at all, also disable them in the Firebase console
 
 The owner is set by account id in both rules files (`gbN7…`), not by anything on the site.
 
+### Privacy page
+
+The page at `#privacy` says what the site saves and who can see it. It's in `index.html`
+(look for `tab-privacy`). If you change what the site saves, or who can see it, update that page and its date.
+To delete an account when someone asks, remove its data in the Firebase console under
+its user id: `users`, `usernames`, `progress` (and the `code` list inside it), `gameStats`, the class member and
+`golfBoards` entries, then the account itself under **Authentication → Users**.
+
 ### Security rules
 
 The two rules files control who can read and change what. Changing them here doesn't
