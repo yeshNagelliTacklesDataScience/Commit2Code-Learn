@@ -340,7 +340,10 @@
       showForm("", { code: code });
     }
 
-    return { showForm, onHash };
+    // The live game this player is in, if there is one.
+    const inProgress = () => (state && state.room.status !== "ended" ? { name: "Live game " + state.code, href: "#join/" + state.code } : null);
+
+    return { showForm, onHash, inProgress };
   })();
 
   window.addEventListener("hashchange", Join.onHash);

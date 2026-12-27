@@ -16,6 +16,11 @@
   const isTeacher = () => isMember() && S.profile.kind === "teacher";
   const homePage = () => (isTeacher() ? "#classes" : "#dashboard");
 
+  // The way back to the dashboard (or a teacher's classes) from anywhere else.
+  // drawHeader keeps these right when the account finishes loading.
+  const homeName = () => (isTeacher() ? "My classes" : "Dashboard");
+  const homeLink = (cls) => h("a", { class: cls || "back-home", href: homePage(), text: "← " + homeName(), attrs: { "data-home-link": "" } });
+
   const session = {
     get(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) { /* ignore */ } },
@@ -42,7 +47,7 @@
     if (days === 1) return "Yesterday";
     return days < 7 ? days + " days ago" : day(ms);
   }
-  C2C.ui = { svg, checkIcon, day, ago, go, session, isMember, isTeacher };
+  C2C.ui = { svg, checkIcon, day, ago, go, session, isMember, isTeacher, homeLink };
 
   // Runs a button's action once at a time and shows any problem.
   function act(btn, msg, fn) {
@@ -80,7 +85,8 @@
   function drawHeader() {
     const [at] = page();
     const lessonPages = ["dashboard", "print", "variables", "types", "conditionals", "loops", "playground"];
-    const links = [["#dashboard", "Lessons", lessonPages], ["#solo", "Games", ["solo", "games", "join"]]]
+    // Teachers have their own home page, so for them this is just the lessons.
+    const links = [["#dashboard", isTeacher() ? "Lessons" : "Dashboard", lessonPages], ["#solo", "Games", ["solo", "games", "join"]]]
       .concat([["#projects", "Projects", ["projects"]]], isTeacher() ? [["#classes", "My classes", ["classes", "class"]]] : []);
     if (at === "admin") links.splice(0, links.length, ["#admin", "Site admin", ["admin"]]);
     nav.replaceChildren(...links.map(([href, text, pages]) =>
@@ -95,6 +101,7 @@
     homeNav.replaceChildren(...(signedIn
       ? [h("a", { class: "btn-amber", href: homePage(), text: isTeacher() ? "My classes" : "My dashboard" })]
       : [h("a", { class: "home-link", href: "#login", text: "Log in" }), h("a", { class: "btn-amber", href: "#signup", text: "Create account" })]));
+    document.querySelectorAll("[data-home-link]").forEach((a) => { a.href = homePage(); a.textContent = "← " + homeName(); });
     document.querySelectorAll("[data-host-link]").forEach((a) => { a.href = signedIn ? "#games/host" : "#signup/teacher"; });
     drawBanner();
   }
@@ -506,13 +513,21 @@
       h("a", { class: "btn-line", href: s.started ? s.href : "#projects/" + p.id, text: s.complete ? "Open " + p.name : s.started ? "Keep building" : "See the project" }));
   }
 
+  // A team game or live game they stepped away from without finishing.
+  function gameStrip(game) {
+    return h("div", { class: "from-game" },
+      h("p", {}, h("strong", { text: game.name + " is still going. " }), "You can pick up where you left off."),
+      h("a", { class: "btn-ink", href: game.href, text: "Back to the game" }));
+  }
+
   let dashKey = "";
   function drawDashboard() {
     const at = page();
     if (at[0] !== "dashboard") { dashKey = ""; return; }
     // Redraw only when something on the page changed, so typing isn't lost.
     const progress = Store.progress();
-    const key = JSON.stringify([progress, C2C.PROJECTS.map((p) => C2C.projectStatus(p).label), S.status, S.profile, S.classes]);
+    const game = C2C.Live.Join.inProgress() || C2C.Games.inProgress();
+    const key = JSON.stringify([game, progress, C2C.PROJECTS.map((p) => C2C.projectStatus(p).label), S.status, S.profile, S.classes]);
     if (key === dashKey) return;
     dashKey = key;
 
@@ -525,6 +540,7 @@
       : started ? ["You're working on " + lesson.name + ". Next up is ", h("strong", { text: next.ex.name }), "."]
         : ["Every lesson and exercise is open. Most people start with ", h("strong", { text: "Print & Input" }), "."];
     dash.replaceChildren(
+      game ? gameStrip(game) : "",
       h("section", { class: "dash-top" },
         h("div", {}, h("h1", { text: isMember() ? "Hi, " + (/^(mr|ms|mrs|mx|dr)\.?$/i.test(name) ? S.profile.displayName : name) + "." : "Welcome, guest." }), h("p", { class: "lede" }, lede)),
         next ? h("a", { class: "btn-amber btn-lg", href: "#" + lesson.id + "/" + next.ex.id, text: (started ? "Continue " : "Start with ") + next.ex.name }) : h("a", { class: "btn-amber btn-lg", href: "#solo", text: "Play on your own" })),
