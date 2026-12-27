@@ -145,6 +145,45 @@ await t('history field denied', no(setDoc(doc(fs(S), 'progress/stu/projects/hist
 await t('guest cannot save project', no(setDoc(doc(fs(G), 'progress/g1/projects/calculator'), proj('a', [], false))));
 await t('teacher cannot read project code', no(getDoc(doc(fs(T), 'progress/stu/projects/calculator'))));
 
+// ---------- deleting an account ----------
+{ const D = acct('del', 'd@x.org');
+  const stamp = () => ({ updatedAt: serverTimestamp() });
+  const signUp = () => { const b = writeBatch(fs(D));
+    b.set(doc(fs(D), 'users/del'), { ...user('student', 'd@x.org', 'Dee'), username: 'dee_codes' });
+    b.set(doc(fs(D), 'usernames/dee_codes'), { uid: 'del' }); return b.commit(); };
+  const remove = (ctx, ...paths) => { const b = writeBatch(fs(ctx)); paths.forEach((p) => b.delete(doc(fs(ctx), p))); return b.commit(); };
+  await t('no saved work without a profile', no(setDoc(doc(fs(D), 'progress/del/code/e1'), { code: 'x', ...stamp() })));
+  await signUp();
+  await t('first save of a lot of guest work', ok((async () => { const b = writeBatch(fs(D));
+    b.set(doc(fs(D), 'progress/del'), { exercises: {}, ...stamp() });
+    b.set(doc(fs(D), 'gameStats/del'), { golf: {}, ...stamp() });
+    for (let i = 1; i <= 30; i++) b.set(doc(fs(D), 'progress/del/code/e' + i), { code: 'x', ...stamp() });
+    await b.commit(); })()));
+  await setDoc(doc(fs(D), 'progress/del/projects/calculator'), proj('a', [], true));
+  await setDoc(doc(fs(D), 'classes/c1/members/del'), member('del', 'Dee', 'NEWC23'));
+  await setDoc(doc(fs(D), 'classes/c1/golf/g1/entries/del'), entry('dee_codes', 40));
+  await t('cannot delete someone elses profile', no(remove(S, 'users/del', 'usernames/dee_codes')));
+  await t('teacher cannot delete a students profile', no(remove(T, 'users/del', 'usernames/dee_codes')));
+  await t('cannot delete someone elses saved code', no(remove(S, 'progress/del/code/e1')));
+  await t('classmate cannot remove a member', no(remove(S, 'classes/c1/members/del')));
+  await t('cannot delete profile and keep the username', no(remove(D, 'users/del')));
+  await t('deletes own memberships and scores', ok(remove(D, 'classes/c1/members/del', 'classes/c1/golf/g1/entries/del', 'golfBoards/g1/entries/del')));
+  await t('deletes own profile and username', ok(remove(D, 'users/del', 'usernames/dee_codes')));
+  await t('still logged in: cannot save new work', no(setDoc(doc(fs(D), 'progress/del/code/new'), { code: 'x', ...stamp() })));
+  await t('still logged in: cannot save new game stats', no((async () => { await remove(D, 'gameStats/del'); await setDoc(doc(fs(D), 'gameStats/del'), { golf: {}, ...stamp() }); })()));
+  await t('still logged in: cannot rejoin class', no(setDoc(doc(fs(D), 'classes/c1/members/del'), member('del', 'Dee', 'NEWC23'))));
+  await t('deletes own saved work', ok(remove(D, 'progress/del/code/e1', 'progress/del/projects/calculator', 'progress/del')));
+  await t('username is free again', ok(claim(T, 'teach', 'dee_codes', 'pyfox')));
+  // A blocked account can still delete itself, but that doesn't lift the block.
+  const B = acct('blk', 'b@x.org');
+  await setDoc(doc(fs(B), 'users/blk'), user('student', 'b@x.org', 'Bo'));
+  await setDoc(doc(fs(O), 'blocked/blk'), { at: 1 });
+  await t('blocked account deletes its profile', ok(remove(B, 'users/blk')));
+  await t('blocked account cannot sign up again', no(setDoc(doc(fs(B), 'users/blk'), user('student', 'b@x.org', 'Bo'))));
+  await t('blocked account cannot unblock itself', no(remove(B, 'blocked/blk')));
+  await t('teacher deletes a whole class', ok((async () => { await remove(T, 'joinCodes/NEWC23'); await remove(T, 'classes/c1/members/stu'); await remove(T, 'classes/c1'); })()));
+}
+
 // ---------- Realtime Database ----------
 const room = (uid) => ({ host: uid, createdAt: { '.sv': 'timestamp' }, status: 'lobby', game: 'debug' });
 const open = (ctx, uid, code, slot) => update(ref(db(ctx)), { ['rooms/' + code]: room(uid), ['hosts/' + uid + '/' + slot]: code });
