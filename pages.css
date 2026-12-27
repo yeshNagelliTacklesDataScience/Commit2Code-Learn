@@ -15,13 +15,15 @@ input::placeholder, textarea::placeholder { color: #77716a; }
 .svg { display: flex; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.btn-amber, .btn-ink, .btn-line, .btn-off { display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 50px; padding: 12px 22px; border: 2px solid transparent; font: inherit; font-size: 17px; font-weight: 800; line-height: 1.2; text-decoration: none; cursor: pointer; }
+.btn-amber, .btn-ink, .btn-line, .btn-red, .btn-off { display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 50px; padding: 12px 22px; border: 2px solid transparent; font: inherit; font-size: 17px; font-weight: 800; line-height: 1.2; text-decoration: none; cursor: pointer; }
 .btn-amber { background: var(--orange); color: var(--text); }
 .btn-ink { background: var(--text); color: var(--cream); }
 .btn-line { background: transparent; color: var(--text); border-color: var(--text); font-weight: 700; }
+.btn-red { background: #8e2318; color: #fff; }
 .btn-light { color: #fff; border-color: #fff; }
 .btn-off { background: #e4ded3; color: #6b655d; cursor: default; }
 .btn-amber:hover { background: #ffbc55; color: var(--text); }
+.btn-red:hover { background: #6b170e; color: #fff; }
 .btn-ink:hover { background: #3a3731; color: var(--cream); }
 .btn-line:hover { background: #ece8e0; color: var(--text); }
 .btn-lg { min-height: 58px; padding: 14px 28px; font-size: 19px; }
@@ -255,6 +257,10 @@ body[data-layout="home"] .app-banner, body[data-layout="auth"] .app-banner, body
 .class-list li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-weight: 700; overflow-wrap: anywhere; }
 details > summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
 .settings { margin-top: 36px; max-width: 480px; display: flex; flex-direction: column; gap: 36px; }
+.delete-account { padding-top: 32px; border-top: 2px solid var(--text); }
+.delete-account h2 { margin-bottom: 16px; }
+.delete-account ul { margin: 0; padding-left: 22px; }
+.form-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* ------------------------------------------------------------ class page */
 .class-cols { display: flex; flex-wrap: wrap; gap: 40px 48px; }

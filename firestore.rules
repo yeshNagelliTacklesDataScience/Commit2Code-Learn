@@ -15,6 +15,9 @@ service cloud.firestore {
     function path(p) { return /databases/$(database)/documents/$(p); }
     function notBlocked() { return !exists(/databases/$(database)/documents/blocked/$(request.auth.uid)); }
     function active() { return verified() && notBlocked(); }
+    // False once an account is deleted, so another computer that's still logged in
+    // can't bring its records back.
+    function hasAccount() { return exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
     function isTeacher() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.kind == 'teacher';
     }
@@ -64,13 +67,16 @@ service cloud.firestore {
                         && request.resource.data.kind in ['student', 'teacher']
                         && (!('username' in request.resource.data)
                             || request.resource.data.username == resource.data.get('username', null)));
-      allow delete: if isOwner();
+      // Deleting your own account. The same write must release the username.
+      allow delete: if isOwner()
+        || (isSelf(uid) && (resource.data.get('username', null) == null
+                            || !existsAfter(usernamesPath(resource.data.username))));
     }
 
     // ---------- progress (owned by the student) ----------
     match /progress/{uid} {
       allow read: if isSelf(uid);
-      allow create, update: if isSelf(uid) && active()
+      allow create, update: if isSelf(uid) && active() && (resource != null || hasAccount())
         && request.resource.data.keys().hasOnly(['exercises', 'updatedAt'])
         && request.resource.data.exercises is map
         && request.resource.data.updatedAt == request.time;
@@ -78,7 +84,7 @@ service cloud.firestore {
 
       match /code/{exerciseId} {
         allow read: if isSelf(uid);
-        allow create, update: if isSelf(uid) && active()
+        allow create, update: if isSelf(uid) && active() && (resource != null || hasAccount())
           && exerciseId.matches('^[A-Za-z0-9_-]{1,40}$')
           && request.resource.data.keys().hasOnly(['code', 'updatedAt'])
           && request.resource.data.code is string
@@ -90,7 +96,7 @@ service cloud.firestore {
       // Guided projects: current code only, hints opened, completion.
       match /projects/{projectId} {
         allow read: if isSelf(uid);
-        allow create, update: if isSelf(uid) && active()
+        allow create, update: if isSelf(uid) && active() && (resource != null || hasAccount())
           && projectId.matches('^[A-Za-z0-9_-]{1,40}$')
           && request.resource.data.keys().hasOnly(['code', 'hintsOpened', 'complete', 'completedAt', 'updatedAt'])
           && request.resource.data.code is string
@@ -111,16 +117,17 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid
         && getAfter(usersPath(request.auth.uid)).data.username == name;
-      // Released when the account switches to another name, or by the owner.
+      // Released when the account switches to another name or is deleted, or by the owner.
       allow delete: if isOwner()
         || (signedIn() && resource.data.uid == request.auth.uid
-            && getAfter(usersPath(request.auth.uid)).data.get('username', null) != name);
+            && (!existsAfter(usersPath(request.auth.uid))
+                || getAfter(usersPath(request.auth.uid)).data.get('username', null) != name));
     }
 
     // ---------- solo game results (owned by the student) ----------
     match /gameStats/{uid} {
       allow read: if isSelf(uid);
-      allow create, update: if isSelf(uid) && active()
+      allow create, update: if isSelf(uid) && active() && (resource != null || hasAccount())
         && request.resource.data.keys().hasOnly(['gauntlet', 'daily', 'golf', 'updatedAt'])
         && request.resource.data.updatedAt == request.time;
       allow delete: if isSelf(uid);
@@ -166,7 +173,7 @@ service cloud.firestore {
           && (request.auth.uid == memberUid || cls().teacherUid == request.auth.uid || isOwner());
         allow list: if signedIn() && (cls().teacherUid == request.auth.uid || isOwner());
         // A student joins by presenting the class's current code.
-        allow create: if isSelf(memberUid) && active()
+        allow create: if isSelf(memberUid) && active() && hasAccount()
           && cls().archived == false
           && request.resource.data.keys().hasOnly(['uid', 'displayName', 'joinCode', 'joinedAt', 'progress', 'updatedAt'])
           && request.resource.data.uid == memberUid
