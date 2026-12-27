@@ -8,8 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&amp;family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&amp;display=swap">
-<link rel="stylesheet" href="styles.css?v=7">
-<link rel="stylesheet" href="pages.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="pages.css?v=8">
+<link rel="stylesheet" href="projects.css?v=8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' fill='%23F6F4EF'/%3E%3Crect width='13' height='13' fill='%23F2A93B'/%3E%3Crect x='15' y='15' width='13' height='13' fill='%231C1B19'/%3E%3Crect x='16' y='1' width='11' height='11' fill='none' stroke='%231C1B19' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -119,7 +120,7 @@
     <li><h3><a href="#loops">Loops</a></h3><p>Repeat things with for and while, and stop them on time.</p><p class="count">12 practice exercises</p></li>
     <li><h3>Methods</h3><p>Call built-in actions on a value, like .upper(), .replace() and .split().</p><p class="count"><span class="soon-tag">Coming soon</span></p></li>
     <li><h3>Collections</h3><p>Lists, tuples, sets and dictionaries: ways to keep many values together.</p><p class="count"><span class="soon-tag">Coming soon</span></p></li>
-    <li><h3>Projects</h3><p>Longer programs you build one step at a time, over several days.</p><p class="count"><span class="soon-tag">Coming soon</span></p></li>
+    <li><h3><a href="#projects">Projects</a></h3><p>Build a whole program one step at a time, with a flowchart to follow and a check after each step.</p><p class="count">Tic Tac Toe, with a quiz game coming next</p></li>
   </ol>
 </section>
 
@@ -160,7 +161,7 @@
 <section class="tab-panel" id="tab-privacy" aria-labelledby="privacy-h" hidden><div class="page privacy">
   <h1 id="privacy-h">Privacy</h1>
   <p class="lede">What this site saves about students and teachers, who can see it, and how to remove it.</p>
-  <p class="small">Last updated December 22, 2026</p>
+  <p class="small">Last updated December 26, 2026</p>
 
   <h2>The short version</h2>
   <ul>
@@ -171,7 +172,7 @@
   </ul>
 
   <h2>If you use the site as a guest</h2>
-  <p>Your code, finished exercises and solo game scores stay in your browser on that computer. We don't get a copy. Clearing the browser's data erases them. On a shared computer, the next person can see them, so clear them if you'd rather they didn't.</p>
+  <p>Your code, projects, finished exercises and solo game scores stay in your browser on that computer. We don't get a copy. Clearing the browser's data erases them. On a shared computer, the next person can see them, so clear them if you'd rather they didn't.</p>
   <p>If you join a live game or open a Code Golf leaderboard, our database also gives your browser a random ID. The ID on its own doesn't say who you are. If you later make an account in that browser, it becomes the account's ID.</p>
 
   <h2>If you make an account</h2>
@@ -183,7 +184,7 @@
       <tr><td><b>Username</b> (students)</td><td>Everyone, if you post a Code Golf score. Please don't use your real name.</td></tr>
       <tr><td><b>Your name for a class</b></td><td>You, the teachers of classes you join, and the site owner. Classmates can't.</td></tr>
       <tr><td><b>Your progress</b>: exercises finished, number of tries, and when you were last active</td><td>You. If you join a class, its teacher and the site owner can see it too.</td></tr>
-      <tr><td><b>Your code</b></td><td>You. Teachers can't see it.</td></tr>
+      <tr><td><b>Your code and projects</b>, with the project hints you opened and whether you finished</td><td>You. Teachers can't see it.</td></tr>
       <tr><td><b>Gauntlet and Daily Challenge results</b></td><td>You.</td></tr>
       <tr><td><b>Code Golf scores</b>, with your username</td><td>Everyone who opens the leaderboard.</td></tr>
       <tr><td><b>Teacher's name, class names and join codes</b></td><td>The teacher and the site owner. Students see the name and code of a class they join.</td></tr>
@@ -1183,6 +1184,9 @@ print("You got it!")</textarea>
   <div id="join-app"></div>
 </section>
 
+<!-- =================== PROJECTS (drawn by projects.js) =================== -->
+<section class="tab-panel" id="tab-projects" aria-label="Projects" hidden><div id="projects-app"></div></section>
+
 <!-- =================== PLAYGROUND =================== -->
 <section class="tab-panel" id="tab-playground" aria-labelledby="h-playground" hidden>
   <div class="hero hero-orange">
@@ -1243,15 +1247,17 @@ while count &gt; 0:
   <p><a href="#privacy">Privacy</a></p>
 </footer>
 
-<script src="store.js?v=7"></script>
-<script src="app.js?v=7"></script>
-<script src="game-data.js?v=7"></script>
-<script src="cloud.js?v=7"></script>
-<script src="games.js?v=7"></script>
-<script src="live.js?v=7"></script>
-<script src="pages.js?v=7"></script>
-<script src="lesson.js?v=7"></script>
-<script src="admin.js?v=7"></script>
-<script src="solo.js?v=7"></script>
+<script src="store.js?v=8"></script>
+<script src="project-data.js?v=8"></script>
+<script src="app.js?v=8"></script>
+<script src="game-data.js?v=8"></script>
+<script src="cloud.js?v=8"></script>
+<script src="games.js?v=8"></script>
+<script src="live.js?v=8"></script>
+<script src="pages.js?v=8"></script>
+<script src="projects.js?v=8"></script>
+<script src="lesson.js?v=8"></script>
+<script src="admin.js?v=8"></script>
+<script src="solo.js?v=8"></script>
 </body>
 </html>

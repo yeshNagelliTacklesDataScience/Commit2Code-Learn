@@ -147,6 +147,23 @@
         C2C.emit("store", { run: id });
       },
 
+      // Guided projects: { code, hints, steps, complete } for each one. "steps" is
+      // only kept in this browser, because Check can always work it out again.
+      projects: () => read("projects"),
+      saveProject(id, changes) {
+        const all = read("projects");
+        all[id] = Object.assign({ hints: [], steps: {}, complete: false }, all[id], changes);
+        write("projects", all);
+        markDirty("projects", id);
+        C2C.emit("store", { project: id, typing: Object.keys(changes).join() === "code" });
+      },
+      projectSaved(id) { // the finish date is on the account now, so don't send it again
+        const all = read("projects");
+        if (!all[id] || !all[id].complete) return;
+        all[id].completeSaved = true;
+        write("projects", all);
+      },
+
       stats: () => Object.assign({ gauntlet: {}, daily: {}, golf: {} }, read("games")),
       saveStats(stats) {
         write("games", stats);
@@ -155,15 +172,15 @@
       },
 
       // --- used by cloud.js ---
-      dirty: () => Object.assign({ code: {}, ex: {}, stats: false }, read("dirty")),
+      dirty: () => Object.assign({ code: {}, ex: {}, projects: {}, stats: false }, read("dirty")),
       setDirty: (d) => write("dirty", d),
       hasUnsaved(who) {
         const d = read("dirty", who);
-        return !!d.stats || Object.keys(d.code || {}).length > 0 || Object.keys(d.ex || {}).length > 0;
+        return !!d.stats || ["code", "ex", "projects"].some((kind) => Object.keys(d[kind] || {}).length > 0);
       },
       meta: () => read("sync"),
       setMeta: (m) => write("sync", m),
-      putRemote({ progress, code, stats }) {
+      putRemote({ progress, code, projects, stats }) {
         const dirty = this.dirty();
         const mine = read("progress");
         Object.keys(progress || {}).forEach((id) => {
@@ -177,6 +194,20 @@
         Object.keys(code || {}).forEach((id) => {
           if (!dirty.code[id]) storage.set(key("code-" + id), code[id]);
         });
+        const built = read("projects");
+        Object.keys(projects || {}).forEach((id) => {
+          const a = built[id];
+          const b = projects[id];
+          const keep = a && dirty.projects[id];
+          built[id] = {
+            code: keep ? a.code : b.code,
+            hints: keep ? Array.from(new Set(a.hints.concat(b.hints))) : b.hints,
+            steps: (a && a.steps) || {},
+            complete: b.complete || !!(a && a.complete),
+            completeSaved: b.complete,
+          };
+        });
+        write("projects", built);
         if (stats) write("games", dirty.stats ? mergeStats(this.stats(), stats) : stats);
         C2C.emit("store", { remote: true });
       },
@@ -186,17 +217,20 @@
         const ids = codeIds(null);
         const progress = read("progress", null);
         const games = storage.json(key("games", null));
-        const dirty = { code: {}, ex: {}, stats: !!games };
+        const projects = read("projects", null);
+        const dirty = { code: {}, ex: {}, projects: {}, stats: !!games };
         ids.forEach((id) => {
           storage.set(key("code-" + id, newUid), storage.get(key("code-" + id, null)));
           dirty.code[id] = true;
         });
         Object.keys(progress).forEach((id) => { dirty.ex[id] = true; });
+        Object.keys(projects).forEach((id) => { dirty.projects[id] = true; });
         write("progress", progress, newUid);
+        write("projects", projects, newUid);
         if (games) write("games", games, newUid);
         write("dirty", dirty, newUid);
         ids.forEach((id) => storage.remove(key("code-" + id, null)));
-        ["progress", "games", "dirty"].forEach((n) => storage.remove(key(n, null)));
+        ["progress", "projects", "games", "dirty"].forEach((n) => storage.remove(key(n, null)));
       },
       // After logging out, nothing of the account stays on a shared computer.
       clearAccount(who) {

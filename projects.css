@@ -1,0 +1,130 @@
+/* Commit2Code Learn: the project list, a project's first page, and the page
+   where students build it. */
+#tab-projects { display: block; }
+.pj-title { font-size: 56px; line-height: 1; letter-spacing: -0.03em; }
+
+/* The list */
+.pj-list { list-style: none; margin: 40px 0 0; padding: 0; border-top: 3px solid var(--text); }
+.pj-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; padding: 28px 0; border-bottom: 2px solid var(--line); }
+.pj-list li > div:first-child { flex: 1 1 380px; min-width: 0; }
+.pj-list h2 { font-size: 32px; }
+.pj-list p { margin-top: 8px; font-size: 18px; color: var(--text-soft); max-width: 36em; }
+.pj-list .is-soon h2 { color: var(--muted); }
+.pj-list-go { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+
+/* What you'll build */
+.pj-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 48px; margin-top: 18px; padding-bottom: 36px; border-bottom: 3px solid var(--text); }
+.pj-top > div { flex: 1 1 480px; min-width: 0; }
+.pj-intro { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px 64px; margin-top: 40px; }
+.pj-intro h2 { font-size: 28px; }
+.pj-intro h2 + p { margin-top: 8px; color: var(--text-soft); max-width: 34em; }
+.pj-intro > div { display: flex; flex-direction: column; gap: 44px; }
+.pj-intro .pj-screen { margin-top: 16px; }
+.pj-steps { margin: 12px 0 0; padding: 0 0 0 26px; font-size: 18px; }
+.pj-steps li { padding: 7px 0 7px 6px; }
+.pj-steps li::marker { font-weight: 800; }
+.pj-steps .small { margin-left: 12px; }
+.pj-uses { list-style: none; margin: 12px 0 0; padding: 0; }
+.pj-uses li { padding: 9px 0; border-top: 2px solid var(--line); }
+.pj-uses a { font-weight: 700; }
+
+/* What the program prints */
+.pj-screen { margin: 0; padding: 16px 18px; background: var(--blue-soft); font-family: var(--mono); font-size: 16px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pj-screen b { background: #fff; padding: 0 5px; }
+
+/* Flowchart */
+.flow { margin: 20px 0 0; }
+.flow-svg { display: block; width: 100%; max-width: 580px; height: auto; font-family: var(--body); font-size: 19px; font-weight: 700; }
+.fc polygon { fill: #fff; stroke: var(--text); stroke-width: 3; }
+.fc text { fill: var(--text); }
+a.fc { cursor: pointer; }
+a.fc:hover polygon { fill: var(--blue-soft); }
+a.fc:focus-visible { outline: none; }
+a.fc:focus-visible polygon { stroke: #8a5a00; stroke-width: 6; }
+.fc.is-given polygon { fill: #ddd8ce; stroke: none; }
+.fc.is-end polygon, .fc.is-done polygon, a.fc.is-done:hover polygon { fill: var(--text); }
+.fc.is-end text, .fc.is-done text { fill: var(--cream); }
+.fc.is-now polygon, a.fc.is-now:hover polygon { fill: var(--orange); }
+.fc .fc-num { fill: var(--text); }
+.fc .fc-num-text { fill: var(--cream); font-size: 17px; font-weight: 800; }
+.fc.is-done .fc-num { fill: var(--cream); stroke: var(--text); stroke-width: 3; }
+.fc.is-done .fc-num-text { fill: var(--text); }
+.fc-line { fill: none; stroke: var(--text); stroke-width: 3; }
+.fc-tip { fill: var(--text); }
+.fc-label { fill: var(--text); font-size: 17px; }
+.flow figcaption ul { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 16px; }
+.flow figcaption li { display: flex; align-items: center; gap: 10px; }
+.flow figcaption polygon { stroke-width: 2; }
+
+/* Building it: help on the left, code on the right */
+.pj-work .ex-nums { gap: 5px; }
+.pj-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 32px; align-items: start; padding-top: 24px; }
+.pj-side { position: sticky; top: 16px; display: flex; flex-direction: column; max-height: calc(100vh - 32px); border: 3px solid var(--line-strong); background: var(--card); }
+.pj-tabs { flex: none; display: flex; background: var(--navy); }
+.pj-tabs button { appearance: none; flex: 1 1 auto; min-height: 48px; padding: 8px 6px; border: 0; border-bottom: 5px solid transparent; background: none; color: var(--cream); font: inherit; font-size: 16px; font-weight: 700; }
+.pj-tabs button:hover { border-color: #77716a; }
+.pj-tabs button[aria-selected="true"] { border-color: var(--orange); }
+.pj-tabs button:focus-visible { outline-color: var(--orange); outline-offset: -4px; }
+.pj-panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 20px 20px 26px; display: flex; flex-direction: column; gap: 14px; }
+.pj-panel > * { flex: none; }
+.pj-panel:focus-visible { outline-offset: -3px; }
+.pj-panel h2 { font-size: 24px; }
+.pj-panel .pj-step-name { font-size: 28px; }
+.pj-panel h3 { font-size: 18px; letter-spacing: 0; }
+.pj-panel p code, .pj-problem p code { background: var(--blue-soft); padding: 1px 5px; font-size: 0.94em; }
+.pj-panel .flow { margin-top: 4px; }
+.pj-panel pre.code { font-size: 14px; padding: 12px 14px; }
+.pj-hints { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 6px; }
+.pj-hint { width: 100%; display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 3px solid var(--orange); }
+.pj-hint:focus { outline: none; }
+.pj-ref { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
+.pj-ref + h2 { padding-top: 18px; border-top: 3px solid var(--text); }
+.pj-new { margin-left: 10px; padding: 2px 8px; background: var(--orange); font-size: 14px; }
+
+.pj-visual { margin: 4px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+.pj-visual figcaption { flex: 1 1 150px; display: flex; flex-direction: column; gap: 6px; }
+.mini-board { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; background: var(--text); }
+.mini-board > span { background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 54px; height: 54px; line-height: 1.15; }
+.mini-board b { font-size: 21px; }
+.mini-board small { font-family: var(--mono); font-size: 14px; color: #8a5a00; font-weight: 600; }
+.pj-lines { display: grid; grid-template-columns: repeat(4, max-content); justify-content: space-between; gap: 14px 10px; }
+.pj-lines .mini-board { gap: 2px; border: 2px solid var(--text); }
+.pj-lines .mini-board > span { width: 23px; height: 23px; font-size: 14px; color: var(--muted); }
+.pj-lines .mini-board .on { background: var(--orange); color: var(--text); font-weight: 800; }
+.pj-chain { flex-direction: column; align-items: stretch; gap: 0; border: 2px solid var(--text); }
+.pj-chain > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 8px 12px; }
+.pj-chain > div + div { border-top: 2px solid var(--line); }
+.pj-chain code { font-weight: 600; }
+.pj-chain > div:last-child { background: var(--orange); }
+
+.pj-file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding: 9px 20px; background: var(--navy); color: var(--cream); }
+.pj-file label { font-family: var(--mono); font-size: 15px; }
+.pj-file > div { display: flex; gap: 20px; }
+.pj-file .link { padding: 4px 0; font-size: 16px; }
+.pj-file .link:hover { color: var(--orange); }
+.pj-file :focus-visible { outline-color: var(--orange); }
+.pj-code textarea.editor { font-size: 15px; min-height: 300px; }
+.pj-code .btn-check { background: var(--navy); color: var(--cream); }
+.pj-code .output-text { max-height: 420px; }
+.pj-checking, .pj-problem { padding: 16px 20px; }
+.pj-checking { font-weight: 700; }
+.pj-problem { display: flex; flex-direction: column; gap: 10px; }
+.pj-problem .ex-result { font-size: 19px; }
+.pj-problem .ex-result a { margin-left: 14px; font-size: 17px; }
+.pj-problem .pj-screen { margin-top: 8px; max-height: 340px; overflow-y: auto; }
+.pj-finished { padding: 24px 24px 12px; background: var(--orange); }
+.pj-finished h2 { font-size: 34px; }
+.pj-finished p { margin-top: 6px; }
+.pj-finished ul { margin: 10px 0 8px; padding-left: 22px; }
+.ex-box .pj-finished .actions { padding: 10px 0 12px; border: 0; }
+
+@media (max-width: 860px) {
+  .pj-cols, .pj-intro { grid-template-columns: minmax(0, 1fr); }
+  .pj-side { position: static; max-height: 70vh; }
+}
+@media (max-width: 640px) {
+  .pj-title { font-size: 42px; }
+  .pj-tabs button { font-size: 15px; }
+  .pj-panel { padding: 16px; }
+  .pj-lines .mini-board > span { width: 20px; height: 20px; }
+}
