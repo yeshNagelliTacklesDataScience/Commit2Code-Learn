@@ -18,6 +18,7 @@ can use every lesson and game. Live at **learn.commit2code.org**.
 | `projects.js` | The Projects pages |
 | `projects.css` | How the Projects pages look |
 | `py-worker.js` | Runs the students' Python code (using Pyodide) |
+| `email-link.js` | Opens the dashboard when someone clicks the link in the verification email |
 | `cloud.js` | Accounts, saving work online, classes, and leaderboards (uses Firebase) |
 | `pages.js` | The screens for sign-up, the dashboard, account settings, and teachers' classes |
 | `admin.js` | The owner's admin page |
@@ -43,6 +44,18 @@ can use every lesson and game. Live at **learn.commit2code.org**.
 - **Google sign-in is built but off.** To turn it on, enable Google in the Firebase
   console (**Authentication → Sign-in method**), then set `googleSignIn: true` at the
   top of `cloud.js`.
+
+### Links in the emails
+
+`email-link.js` lets the link in the verification email open this site, verify the
+email, and show the dashboard at once. It needs one setting in the Firebase console:
+under **Authentication → Templates → Email address verification**, click the pencil,
+then **Customize action URL**, and enter `https://learn.commit2code.org/`. Until then the link
+opens Firebase's own page first, with a **Continue** button. Password reset links use
+the same address, and `email-link.js` passes them on to Firebase's page.
+
+Someone who opens the link in another browser or on their phone has to log in there. If
+the page they signed up on is still open, it moves to the dashboard by itself.
 
 ### Classes
 

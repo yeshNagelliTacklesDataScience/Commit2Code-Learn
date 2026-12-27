@@ -343,12 +343,23 @@
     return btn;
   }
 
+  // For someone who opened the email's link where they aren't logged in.
+  let linkNote = null;
+  function drawLinkNote() {
+    if (!linkNote || !S.link) return;
+    linkNote.hidden = false;
+    linkNote.textContent = S.link === "checking" ? "Confirming your email…"
+      : S.link === "verified" ? "Your email is confirmed. Log in to open your dashboard."
+        : "That link has expired or was already used. Log in, and we can send a new one if you need it.";
+  }
+
   function drawLogIn() {
     const msg = errorBox();
     const email = textInput("email", { type: "email", placeholder: "you@school.org", autocomplete: "email" });
     const pass = passwordField("password", false, h("a", { href: "#forgot", text: "Forgot your password?" }));
     const btn = h("button", { type: "submit", class: "btn-amber btn-wide", text: "Log in" });
     const form = h("form", { class: "form", attrs: { novalidate: "" } }, msg, field("email", "Email", email), pass.node, btn);
+    linkNote = h("p", { class: "note", hidden: true, attrs: { role: "status" } });
     form.addEventListener("submit", act(btn, msg, async () => {
       if (!email.value.trim() || !pass.input.value) { msg.textContent = "Type your email and password."; return; }
       await Cloud.logIn(email.value.trim(), pass.input.value);
@@ -356,6 +367,7 @@
     drawAuthFrame(STUDENT_SIDE, modeTabs("login"),
       h("h1", { text: "Welcome back" }),
       h("p", { class: "auth-sub", text: "Log in to pick up where you left off." }),
+      linkNote,
       form, googleButton(msg),
       h("p", { class: "auth-switch" }, "New to Commit2Code? ", h("a", { href: "#signup", text: "Create an account" })),
       guestLink());
@@ -397,6 +409,7 @@
       h("p", { class: "auth-switch" }, "No email? Look in the spam folder, or ", again, "."), sent,
       h("p", { class: "auth-switch" }, h("a", { href: "#dashboard", text: "Keep going as a guest for now" })),
       h("p", { class: "auth-foot" }, "Wrong email? ", h("button", { type: "button", class: "link", text: "Log out", onclick: logOut }), " and sign up again."));
+    if (S.link === "failed") msg.textContent = "That link has expired or was already used. Press Send it again to get a new one.";
     // Notices by itself when the link is clicked in another tab.
     clearInterval(verifyTimer);
     let tries = 0;
@@ -411,7 +424,8 @@
     if (!["signup", "login", "forgot"].includes(at)) { authKey = null; return; }
     const next = session.get("c2c-next");
     // The owner's account doesn't need a profile to open the admin page.
-    if (S.status === "ready" || (next === "#admin" && ["unverified", "needs-profile"].includes(S.status))) {
+    // Someone we already know doesn't wait here: their page fills in as it loads.
+    if (S.status === "ready" || (S.status === "loading" && S.profile) || (next === "#admin" && ["unverified", "needs-profile"].includes(S.status))) {
       session.remove("c2c-next");
       authKey = null;
       location.replace(next || homePage());
@@ -430,7 +444,16 @@
       role = sub === "teacher" ? "teacher" : "student";
       drawSignUp(false);
     } else if (at === "forgot") drawForgot();
-    else drawLogIn();
+    else { drawLogIn(); drawLinkNote(); }
+  }
+
+  // A new account's page opens before the account is made. If that didn't work
+  // out, go back to the step that needs them.
+  let wasNew = S.isNew;
+  function backToSignUp() {
+    const stuck = wasNew && !S.isNew && ["unverified", "needs-profile"].includes(S.status);
+    wasNew = S.isNew;
+    if (stuck && ["dashboard", "classes"].includes(page()[0])) go(S.status === "unverified" ? "#login" : "#signup");
   }
 
   // -------------------------------------------------------------- dashboard
@@ -627,6 +650,7 @@
     const btn = h("button", { type: "submit", class: "btn-ink", text: "Make class" });
     const form = h("form", { class: "form", hidden: !first, attrs: { novalidate: "" } }, field("class-name", "Class name", name), msg, btn);
     form.addEventListener("submit", act(btn, msg, async () => {
+      await Cloud.whenReady();
       T.at = await Cloud.Teacher.create(name.value);
       T.note = "";
       await loadTeacher(S.user.uid);
@@ -666,7 +690,11 @@
   let classKey = "";
   function drawClass(force) {
     if (page()[0] !== "classes") { classKey = ""; T.loaded = null; return; }
-    const key = S.status + (S.profile ? S.profile.kind + S.profile.uid : "");
+    // A brand new teacher has no classes to wait for. The page stays as it is
+    // when the account is ready, so a class name they're typing isn't lost.
+    const fresh = S.isNew && isTeacher() && ["loading", "ready"].includes(S.status);
+    const key = fresh ? "new" + S.profile.uid : S.status + (S.profile ? S.profile.kind + S.profile.uid : "");
+    if (fresh && S.status === "ready" && key === classKey && !T.loaded) Object.assign(T, { loaded: S.user.uid, owner: S.user.uid, classes: [], members: {}, at: null, note: "", problem: "" });
     if (S.status === "ready" && isTeacher() && T.loaded !== S.user.uid) {
       if (T.owner !== S.user.uid) Object.assign(T, { owner: S.user.uid, classes: [], members: {}, at: null, note: "" });
       loadTeacher(S.user.uid);
@@ -674,7 +702,7 @@
     } else if (!force && key === classKey) return;
     classKey = key;
 
-    if (S.status !== "ready" || !isTeacher()) {
+    if (!isTeacher() || (S.status !== "ready" && !fresh)) {
       const [head, text, link] = S.status === "loading" ? ["My classes", "Loading your account…", null]
         : S.status === "ready" ? ["This page is for teachers", "Your account is a student account. To join a class, type its code on your dashboard.", ["#dashboard", "Go to your dashboard"]]
           : S.status === "guest" ? ["My classes", "Log in to see your classes, or make a free teacher account.", ["#signup/teacher", "Make a teacher account"]]
@@ -761,7 +789,7 @@
     drawClass();
   }
   window.addEventListener("hashchange", drawAll);
-  C2C.on("cloud", drawAll);
+  C2C.on("cloud", () => { backToSignUp(); drawAll(); drawLinkNote(); });
   C2C.on("store", drawDashboard);
   drawAll();
 })();

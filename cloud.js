@@ -24,7 +24,7 @@
   const SDK = "https://www.gstatic.com/firebasejs/10.12.2/firebase-";
   const EMULATOR = C2C.isLocal && new URLSearchParams(location.search).has("emulator"); // for local testing only
 
-  const AUTH_KEY = "c2c-auth"; // "1" when an account is signed in here, so it loads right away
+  const AUTH_KEY = "c2c-auth"; // the id of the account signed in here, so it loads right away
   const PENDING_KEY = "c2c-pending-"; // sign-up answers, kept until the email is verified
   const AUTOSAVE_MS = 30000;
   const WRITE_TIMEOUT_MS = 15000;
@@ -64,8 +64,12 @@
         fb.database().ref(".info/serverTimeOffset").on("value", (snap) => { serverOffset = snap.val() || 0; });
         await new Promise((resolve) => {
           let first = true;
-          fb.auth().onAuthStateChanged((user) => {
-            if (first) { first = false; resolve(); }
+          fb.auth().onAuthStateChanged(async (user) => {
+            if (first) {
+              first = false;
+              if (link && link.code) user = await openLink();
+              resolve();
+            }
             onUser(user);
           });
         });
@@ -95,10 +99,15 @@
   //         "ready"          work saves to the account
   //         "error"          signed in, but the account couldn't be loaded
   const cached = C2C.storage.json(C2C.USER_KEY);
+  const link = C2C.emailLink; // set when they just came from the link in our email
+  // Their sign-up answers are enough to show the dashboard while the account is made.
+  const early = (uid, a) => ({ uid: uid, kind: a.kind, displayName: a.displayName || a.username, username: a.username || "" });
   const state = {
-    status: cached ? "loading" : "guest",
+    status: cached || (link && link.uid) ? "loading" : "guest",
     user: null,
-    profile: cached,
+    profile: cached || (link && link.answers ? early(link.uid, link.answers) : null),
+    isNew: !!(link && link.answers), // the account is being made right now
+    link: !link ? "" : link.code ? "checking" : "verified", // or "failed"
     classes: [], // the classes this account joined
     blocked: false,
     save: "idle", // idle | saving | saved | failed
@@ -109,6 +118,21 @@
     C2C.emit("cloud", state);
   }
 
+  // Verifies the email with the code from the link. Returns the signed-in user, if any.
+  async function openLink() {
+    const code = link.code;
+    link.code = null;
+    try {
+      await auth().applyActionCode(code);
+      state.link = "verified";
+    } catch (e) {
+      state.link = "failed"; // expired, or already used
+    }
+    const user = auth().currentUser;
+    if (user && !user.isAnonymous) await user.reload().catch(() => { /* onUser shows any problem */ });
+    return auth().currentUser;
+  }
+
   let turn = 0;
   async function onUser(user) {
     const mine = ++turn;
@@ -117,14 +141,21 @@
       C2C.storage.remove(AUTH_KEY);
       C2C.storage.remove(C2C.USER_KEY);
       if (Store.uid) Store.use(null);
-      setState({ status: "guest", user: user, profile: null, classes: [], blocked: false, save: "idle", message: "" });
+      setState({ status: "guest", user: user, profile: null, isNew: false, classes: [], blocked: false, save: "idle", message: "" });
       return;
     }
-    C2C.storage.set(AUTH_KEY, "1");
+    C2C.storage.set(AUTH_KEY, user.uid);
     if (Store.uid && Store.uid !== user.uid) { Store.use(null); state.profile = null; }
+    const pending = C2C.storage.json(PENDING_KEY + user.uid);
+    if (!user.emailVerified) { setState({ status: "unverified", user: user, profile: null, isNew: false }); return; }
+    if (!state.profile) {
+      const known = C2C.storage.json(C2C.USER_KEY); // saved by another tab
+      if (known && known.uid === user.uid) state.profile = known;
+      else if (pending) Object.assign(state, { profile: early(user.uid, pending), isNew: true });
+    }
     setState({ status: "loading", user: user });
+    const unfinished = (message) => setState({ status: "needs-profile", profile: null, isNew: false, message: message });
     try {
-      if (!user.emailVerified) { setState({ status: "unverified" }); return; }
       const token = await user.getIdTokenResult();
       if (!token.claims.email_verified) await user.getIdToken(true);
       if (!current()) return;
@@ -132,11 +163,10 @@
       if (!current()) return;
       let profile = snap.data();
       if (!profile) {
-        const pending = C2C.storage.json(PENDING_KEY + user.uid);
-        if (!pending) { setState({ status: "needs-profile", message: "" }); return; }
+        if (!pending) { unfinished(""); return; }
         const problem = await createProfile(user, pending);
         if (!current()) return;
-        if (problem) { setState({ status: "needs-profile", message: problem }); return; }
+        if (problem) { unfinished(problem); return; }
         profile = (await db().doc("users/" + user.uid).get()).data();
         await start(user, profile, current);
         if (pending.classCode && current()) {
@@ -144,6 +174,8 @@
         }
         return;
       }
+      state.isNew = false;
+      C2C.storage.remove(PENDING_KEY + user.uid);
       await start(user, profile, current);
     } catch (e) {
       if (current()) setState({ status: "error", message: friendly(e) });
@@ -373,7 +405,7 @@
   async function sendVerification(user) {
     const u = user || auth().currentUser;
     try {
-      await u.sendEmailVerification({ url: location.origin + location.pathname + "#login" });
+      await u.sendEmailVerification({ url: location.origin + location.pathname + (EMULATOR ? "?emulator&verified" : "?verified") });
     } catch (e) {
       if (!/continue-uri/.test(e.code || "")) throw e;
       await u.sendEmailVerification(); // this address isn't on the console's allowed list
@@ -444,6 +476,7 @@
     const batch = db().batch();
     if (answers.username) {
       const owner = await db().doc("usernames/" + answers.username).get();
+      if (owner.exists && owner.data().uid === user.uid) return ""; // another tab just made this account
       if (owner.exists) return answers.username + " was just taken. Pick another username.";
       profile.username = answers.username;
       batch.set(db().doc("usernames/" + answers.username), { uid: user.uid });
@@ -452,6 +485,20 @@
     await batch.commit();
     C2C.storage.remove(PENDING_KEY + user.uid);
     return "";
+  }
+  // For buttons pressed while the account is still being made.
+  function whenReady() {
+    return new Promise((resolve, reject) => {
+      let waiting = true;
+      const check = () => {
+        if (!waiting || state.status === "loading") return;
+        waiting = false;
+        if (state.status === "ready") resolve();
+        else reject(fail(state.message || "Your account isn't ready yet."));
+      };
+      C2C.on("cloud", check);
+      check();
+    });
   }
   async function finishProfile(answers) {
     rememberAnswers(state.user.uid, answers);
@@ -680,13 +727,13 @@
     serverNow: () => Date.now() + serverOffset,
     serverOffset: () => serverOffset,
     signUp, logIn, googleSignIn, logOut, resetPassword, sendVerification, checkVerified,
-    finishProfile, dropAccount, cleanUsername, usernameOk, usernameFree, changeUsername, changeDisplayName,
+    finishProfile, whenReady, dropAccount, cleanUsername, usernameOk, usernameFree, changeUsername, changeDisplayName,
     joinClass, leaveClass, classCodeOk, cleanCode, Teacher, postGolf, golfBoard, Admin,
     retry: () => (auth().currentUser ? onUser(auth().currentUser) : Promise.resolve()),
   };
 
   // Someone who was signed in last time: load their account right away.
-  if (C2C.storage.get(AUTH_KEY)) {
-    connect().catch(() => setState({ status: cached ? "error" : "guest", message: CONNECT_ERROR }));
+  if (C2C.storage.get(AUTH_KEY) || (link && link.code)) {
+    connect().catch(() => setState({ status: state.profile ? "error" : "guest", message: CONNECT_ERROR }));
   }
 })();
