@@ -10,7 +10,8 @@ const PYODIDE_BASE = (isLocal && params.get("base")) || // "base" is for local t
 importScripts(PYODIDE_BASE + "pyodide.js");
 
 // Called from Python whenever the student's code uses input().
-// It asks the page to show a typing box and waits for the answer.
+// It asks the page to show a typing box and waits for the answer. The answer is
+// null when a project check has no more answers to give, and that ends the program.
 let pendingInput = null;
 self.c2c_request_input = (prompt) =>
   new Promise((resolve) => {
@@ -25,6 +26,8 @@ from js import c2c_request_input
 async def _c2c_input(prompt=""):
     sys.stdout.flush()
     value = await c2c_request_input(str(prompt))
+    if value is None:
+        raise EOFError("no more answers")
     return str(value)
 
 def _c2c_no_input(prompt=""):

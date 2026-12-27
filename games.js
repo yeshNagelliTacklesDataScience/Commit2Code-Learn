@@ -113,6 +113,7 @@
     if (last < code.length) pre.appendChild(document.createTextNode(code.slice(last)));
     return pre;
   }
+  window.C2C.codeBlock = codeBlock;
 
   // Icons (inline SVG strings are fixed, not user content)
   function icon(name, size) {

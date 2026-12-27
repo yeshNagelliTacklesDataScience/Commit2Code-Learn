@@ -29,6 +29,7 @@
   const AUTOSAVE_MS = 30000;
   const WRITE_TIMEOUT_MS = 15000;
   const MAX_CODE = 20000;
+  const MAX_PROJECT = 50000;
   const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   const CONNECT_ERROR = "Couldn't connect. Check the internet and try again. If this keeps happening, the network may be blocking Google's Firebase service.";
 
@@ -184,7 +185,10 @@
     const meta = Store.meta();
     let codeQuery = db().collection("progress/" + uid + "/code");
     if (meta.codeAt) codeQuery = codeQuery.where("updatedAt", ">", window.firebase.firestore.Timestamp.fromMillis(meta.codeAt));
-    const [codeSnap, statsSnap] = await Promise.all([codeQuery.get(), db().doc("gameStats/" + uid).get()]);
+    let projectQuery = db().collection("progress/" + uid + "/projects");
+    if (meta.projectsAt) projectQuery = projectQuery.where("updatedAt", ">", window.firebase.firestore.Timestamp.fromMillis(meta.projectsAt));
+    const [codeSnap, statsSnap, projectSnap] = await Promise.all([codeQuery.get(), db().doc("gameStats/" + uid).get(), 
+      projectQuery.get().catch(() => [])]); // a problem with projects shouldn't stop the rest from loading
     if (Store.uid !== uid) return;
     const code = {};
     let codeAt = meta.codeAt || 0;
@@ -193,10 +197,17 @@
       const at = d.data().updatedAt;
       if (at) codeAt = Math.max(codeAt, at.toMillis());
     });
+    const projects = {};
+    let projectsAt = meta.projectsAt || 0;
+    projectSnap.forEach((d) => {
+      const p = d.data();
+      projects[d.id] = { code: p.code, hints: p.hintsOpened, complete: p.complete };
+      if (p.updatedAt) projectsAt = Math.max(projectsAt, p.updatedAt.toMillis());
+    });
     const stats = statsSnap.data();
     if (stats) delete stats.updatedAt;
-    Store.putRemote({ progress: progressSnap.exists ? progressSnap.data().exercises : {}, code: code, stats: stats || null });
-    Store.setMeta({ codeAt: codeAt, pulled: true });
+    Store.putRemote({ progress: progressSnap.exists ? progressSnap.data().exercises : {}, code: code, projects: projects, stats: stats || null });
+    Store.setMeta({ codeAt: codeAt, projectsAt: projectsAt, pulled: true });
   }
 
   // Firestore waits forever when the internet drops, so stop waiting ourselves.
@@ -237,13 +248,22 @@
     if (exChanged) batch.set(db().doc("progress/" + uid), { exercises: sentEx, updatedAt: NOW() }, { merge: true });
     if (dirty.stats) batch.set(db().doc("gameStats/" + uid), Object.assign({}, stats, { updatedAt: NOW() }), { merge: true });
 
-    if (!exChanged && !dirty.stats && !Object.keys(sentCode).length) {
+    const built = Store.projects();
+    const sentProjects = Object.keys(dirty.projects).filter((id) => {
+      if (!built[id] || built[id].code === undefined) return false;
+      if (built[id].code.length > MAX_PROJECT) { tooLong.push(id); return false; }
+      return true;
+    });
+
+    const inBatch = exChanged || dirty.stats || Object.keys(sentCode).length > 0;
+    if (!inBatch && !sentProjects.length) {
       setState({ save: tooLong.length ? "too-long" : "saved" });
       return true;
     }
     setState({ save: "saving" });
     try {
-      await withTimeout(batch.commit());
+      if (inBatch) await withTimeout(batch.commit());
+      for (const id of sentProjects) await withTimeout(saveProject(uid, id, built[id]));
     } catch (e) {
       if (e.code === "permission-denied") {
         const blocked = await db().doc("blocked/" + uid).get().catch(() => null);
@@ -258,11 +278,33 @@
     const now = Store.progress();
     Object.keys(sentCode).forEach((id) => { if (Store.getCode(id) === sentCode[id]) delete left.code[id]; });
     Object.keys(sentEx).forEach((id) => { if (JSON.stringify(now[id]) === JSON.stringify(sentEx[id])) delete left.ex[id]; });
+    const builtNow = Store.projects();
+    sentProjects.forEach((id) => {
+      if (JSON.stringify(builtNow[id]) === JSON.stringify(built[id])) delete left.projects[id];
+      if (built[id].complete) Store.projectSaved(id);
+    });
     if (dirty.stats && JSON.stringify(Store.stats()) === JSON.stringify(stats)) left.stats = false;
     Store.setDirty(left);
     setState({ save: tooLong.length ? "too-long" : "saved" });
     if (exChanged) await shareWithClasses(uid);
     return true;
+  }
+
+  // The rules never let a finished project go back to unfinished. So when it isn't
+  // finished here, leave that part alone: it may be finished on another computer.
+  async function saveProject(uid, id, p) {
+    const ref = db().doc("progress/" + uid + "/projects/" + id);
+    const data = { code: p.code, hintsOpened: p.hints, updatedAt: NOW() };
+    if (p.complete) {
+      await ref.set(Object.assign(data, { complete: true }, p.completeSaved ? {} : { completedAt: NOW() }), { merge: true });
+      return;
+    }
+    try {
+      await ref.update(data);
+    } catch (e) {
+      if (e.code !== "not-found" && e.code !== "permission-denied") throw e;
+      await ref.set(Object.assign(data, { complete: false })); // the first save of this project
+    }
   }
 
   // Teachers can't open a student's records, so each class gets a short summary.
@@ -276,7 +318,7 @@
 
   C2C.on("store", (e) => {
     // Save soon after a run or a finished game. Typing waits for the timer.
-    if (e.run || e.stats) setTimeout(flush, 400);
+    if (e.run || e.stats || (e.project && !e.typing)) setTimeout(flush, 400);
   });
   setInterval(flush, AUTOSAVE_MS);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });

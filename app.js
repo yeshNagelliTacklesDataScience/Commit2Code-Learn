@@ -11,7 +11,7 @@
   // The address looks like #loops or #games/debug/variables. The part before
   // the first "/" picks the tab; each page reads the rest.
   const panels = Array.from(document.querySelectorAll(".tab-panel"));
-  const LESSON_TABS = ["print", "variables", "types", "conditionals", "loops", "playground", "games", "join"];
+  const LESSON_TABS = ["print", "variables", "types", "conditionals", "loops", "playground", "games", "join", "projects"];
   const FULL_PAGES = { home: "home", auth: "auth" }; // these bring their own header
   // Several addresses can open the same page.
   const ALIASES = { signup: "auth", login: "auth", forgot: "auth", classes: "class" };
@@ -55,7 +55,7 @@
 
     function workerUrl() {
       const base = C2C.isLocal && new URLSearchParams(location.search).get("pyodide"); // for local testing only
-      return base ? "py-worker.js?base=" + encodeURIComponent(base) : "py-worker.js";
+      return "py-worker.js?v=8" + (base ? "&base=" + encodeURIComponent(base) : "");
     }
 
     function loadFailed() {
@@ -89,7 +89,7 @@
         if (job.onText) job.onText(msg.text);
       } else if (msg.type === "input") {
         const j = job;
-        const reply = (value) => { if (job === j) worker.postMessage({ type: "input-reply", value: String(value) }); };
+        const reply = (value) => { if (job === j) worker.postMessage({ type: "input-reply", value: value === null ? null : String(value) }); };
         if (j.onInput) j.onInput(msg.prompt, reply);
         else reply("");
       } else if (msg.type === "done") {
@@ -312,6 +312,17 @@
     }
   }
 
+  // Indents every selected line by 4 spaces, or takes 4 away.
+  function shiftLines(el, back) {
+    const start = el.value.lastIndexOf("\n", el.selectionStart - 1) + 1;
+    const picked = el.value.slice(start, el.selectionEnd);
+    const lines = picked.split("\n").map((l) => (back ? l.replace(/^ {1,4}/, "") : l && "    " + l)).join("\n");
+    if (lines === picked) return;
+    el.setSelectionRange(start, el.selectionEnd);
+    insertText(el, lines);
+    el.setSelectionRange(start, start + lines.length);
+  }
+
   // Makes a textarea behave like a code editor: Tab indents, Enter keeps the
   // indent (and adds one after a colon), Ctrl+Enter calls onRun.
   function enhanceEditor(el, onRun) {
@@ -320,7 +331,9 @@
       if (e.key === "Tab") {
         if (el.dataset.escaped === "1") { delete el.dataset.escaped; return; } // let Tab move focus
         e.preventDefault();
-        if (e.shiftKey) {
+        if (el.value.slice(el.selectionStart, el.selectionEnd).includes("\n")) {
+          shiftLines(el, e.shiftKey);
+        } else if (e.shiftKey) {
           const start = el.value.lastIndexOf("\n", el.selectionStart - 1) + 1;
           const lead = el.value.slice(start).match(/^ {1,4}/);
           if (lead) {

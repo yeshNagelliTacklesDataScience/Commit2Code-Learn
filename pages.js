@@ -81,7 +81,7 @@
     const [at] = page();
     const lessonPages = ["dashboard", "print", "variables", "types", "conditionals", "loops", "playground"];
     const links = [["#dashboard", "Lessons", lessonPages], ["#solo", "Games", ["solo", "games", "join"]]]
-      .concat(isTeacher() ? [["#classes", "My classes", ["classes", "class"]]] : [["#dashboard/projects", ["Projects ", h("span", { class: "nav-soon", text: "soon" })], []]]);
+      .concat([["#projects", "Projects", ["projects"]]], isTeacher() ? [["#classes", "My classes", ["classes", "class"]]] : []);
     if (at === "admin") links.splice(0, links.length, ["#admin", "Site admin", ["admin"]]);
     nav.replaceChildren(...links.map(([href, text, pages]) =>
       h("a", { href: href, attrs: { "aria-current": pages.includes(at) ? "page" : null } }, text)));
@@ -119,7 +119,7 @@
         : [h("strong", { text: "One of your programs is too long to save to your account. " }), "Use Download in the Playground to keep a copy."];
     } else if (S.status === "ready" && S.message) {
       text = [S.message];
-    } else if (S.status === "guest" && ["dashboard", "solo"].includes(page()[0])) {
+    } else if (S.status === "guest" && ["dashboard", "solo", "projects"].includes(page()[0])) {
       text = [h("strong", { text: "You're trying it as a guest. " }), "Your progress is saved only in this browser. Make an account to keep it, and it moves over with you."];
       action = h("a", { class: "btn-ink", href: "#signup", text: "Create account" });
     }
@@ -494,13 +494,25 @@
       S.classes.length ? h("details", {}, h("summary", { text: "Join another class" }), form) : form);
   }
 
+  // The project they're in the middle of, or the first one they haven't finished.
+  function projectCard() {
+    const open = C2C.PROJECTS.filter((p) => !p.soon);
+    const status = C2C.projectStatus;
+    const p = open.find((x) => status(x).started && !status(x).complete) || open.find((x) => !status(x).complete) || open[0];
+    const s = status(p);
+    return h("section", { class: "side-box", attrs: { "aria-labelledby": "projects-h" } },
+      h("h2", { id: "projects-h", text: "Projects" }),
+      h("p", {}, h("strong", { text: p.name + ". " }), s.started ? s.label + "." : p.blurb),
+      h("a", { class: "btn-line", href: s.started ? s.href : "#projects/" + p.id, text: s.complete ? "Open " + p.name : s.started ? "Keep building" : "See the project" }));
+  }
+
   let dashKey = "";
   function drawDashboard() {
     const at = page();
     if (at[0] !== "dashboard") { dashKey = ""; return; }
     // Redraw only when something on the page changed, so typing isn't lost.
     const progress = Store.progress();
-    const key = JSON.stringify([progress, S.status, S.profile, S.classes]);
+    const key = JSON.stringify([progress, C2C.PROJECTS.map((p) => C2C.projectStatus(p).label), S.status, S.profile, S.classes]);
     if (key === dashKey) return;
     dashKey = key;
 
@@ -538,10 +550,7 @@
             h("h2", { id: "playground-h", text: "Playground" }),
             h("p", { text: "A blank page for your own Python. Try anything, and it saves as you type." }),
             h("a", { class: "btn-line", href: "#playground", text: "Open the Playground" })),
-          h("section", { class: "side-dashed", id: "projects", attrs: { "aria-labelledby": "projects-h" } },
-            h("h2", { id: "projects-h" }, "Projects ", h("span", { class: "soon-tag", text: "Coming soon" })),
-            h("p", { text: "Projects are longer builds you work on over several days. They aren't ready yet. When they are, they'll show up here." })))));
-    if (at[1] === "projects") document.getElementById("projects").scrollIntoView();
+          projectCard())));
   }
 
   // ------------------------------------------------------- account settings

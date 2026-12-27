@@ -14,6 +14,9 @@ can use every lesson and game. Live at **learn.commit2code.org**.
 | `store.js` | The list of exercises, what counts as finishing each one, and the work saved in the browser |
 | `app.js` | Moving between pages, Run/Stop buttons, hints, and Download |
 | `lesson.js` | The lesson page: one exercise at a time, the notes, and the games at the end |
+| `project-data.js` | The guided projects: steps, hints, flowchart, reference, and checks. **Edit this to change or add a project.** |
+| `projects.js` | The Projects pages |
+| `projects.css` | How the Projects pages look |
 | `py-worker.js` | Runs the students' Python code (using Pyodide) |
 | `cloud.js` | Accounts, saving work online, classes, and leaderboards (uses Firebase) |
 | `pages.js` | The screens for sign-up, the dashboard, account settings, and teachers' classes |
@@ -25,7 +28,7 @@ can use every lesson and game. Live at **learn.commit2code.org**.
 | `firestore.rules` | Security rules for accounts, classes, saved work, and leaderboards |
 | `database.rules.json` | Security rules for live game rooms |
 | `firebase.json` | Settings for testing with a pretend Firebase on your own computer |
-| `tests/` | Checks for the security rules and the puzzles |
+| `tests/` | Checks for the security rules, the puzzles and the projects |
 | `CNAME` | Keeps the custom domain (learn.commit2code.org) working. Don't delete it. |
 | `README.md` | These instructions |
 
@@ -66,7 +69,7 @@ The owner is set by account id in both rules files (`gbN7…`), not by anything 
 The page at `#privacy` says what the site saves and who can see it. It's in `index.html`
 (look for `tab-privacy`). If you change what the site saves, or who can see it, update that page and its date.
 To delete an account when someone asks, remove its data in the Firebase console under
-its user id: `users`, `usernames`, `progress` (and the `code` list inside it), `gameStats`, the class member and
+its user id: `users`, `usernames`, `progress` (and the `code` and `projects` lists inside it), `gameStats`, the class member and
 `golfBoards` entries, then the account itself under **Authentication → Users**.
 
 ### Security rules
@@ -104,6 +107,45 @@ exercise, and turn black when it's done. Nothing is locked.
 **Links you can share:** `#loops` opens the next exercise the student hasn't
 finished, `#loops/e15` opens one exercise, and `#loops/notes` shows every note on
 a full page, which works well on a projector.
+
+## Projects
+
+Click **Projects** at the top. A student gets code that already runs and adds one step
+at a time. Beside the code there are four tabs:
+
+- **This step**: what to add, what it should print, and hints that open one at a time.
+- **Flowchart**: the whole program. Shapes turn black as steps are finished, and the
+  amber ones are the step they're on.
+- **Sample run**: part of a finished game.
+- **Reference**: the Python they need, with this step's cards first.
+
+**Run** plays the student's own program. **Check my code** plays it automatically with
+set answers and checks off each step that works. Students can write their own messages
+and draw the board their own way, as long as open spots keep their numbers. A step stays
+checked off even if a later change breaks it.
+
+**Links you can share:** `#projects/tictactoe` shows what they'll build, which works well
+on a projector, and `#projects/tictactoe/3` opens step 3.
+
+Code, opened hints and finished projects save to the student's account. The steps in between
+are saved only in the browser, so on a different computer a student presses **Check my
+code** once to get them back. Teachers can't see projects on the class page yet.
+
+### Adding a project
+
+Projects are in `project-data.js`. Copy `TICTACTOE`, change it, and add it to `PROJECTS`
+(that's where the Quiz Game placeholder is). Keep its `id` the same once students use it.
+
+- `starter` is the code students begin with.
+- `flow` is the flowchart: each shape has a place, a size and the step it belongs to.
+- `steps` has the instructions, a sample run, up to 20 hints in the whole project, and
+  `runs`: the answers to type in and a check that returns what's wrong, or `null`.
+  Every check must still pass on the finished program.
+- `reference` has the cards. Use examples from a different topic, so they can't be pasted in.
+
+Then add its answers to `tests/check-projects.mjs` and run `node tests/check-projects.mjs`.
+
+`input()` doesn't work inside a function on this site, so plan projects without that.
 
 ## Solo games
 
@@ -213,7 +255,7 @@ and tells you if an answer is wrong.
 
 - **Guests:** everything saves in that browser on that computer. If the browser data
   gets cleared, it's gone.
-- **Accounts:** code, finished exercises, and solo game scores also save online, a few
+- **Accounts:** code, projects, finished exercises, and solo game scores also save online, a few
   seconds after each run and every 30 seconds while typing. Logging out removes the
   account's work from that computer, so shared computers are fine.
 
@@ -225,8 +267,9 @@ new version. The live site updates in a minute or two.
 
 **If you change any `.css` or `.js` file,** also bump
 the version number where `index.html` loads it (for example, change
-`games.js?v=7` to `games.js?v=8`) and upload `index.html` too. Otherwise browsers
+`games.js?v=8` to `games.js?v=9`) and upload `index.html` too. Otherwise browsers
 can keep the old copy for up to 10 minutes and the page may not load correctly.
+(`py-worker.js` gets its number in `app.js`.)
 
 Each lesson is a `<section class="tab-panel lesson">` in `index.html`, with its notes
 in `lesson-notes` and its exercises in `lesson-work`. To add an exercise, copy an
@@ -254,6 +297,7 @@ You need Node.js, Java, and Python 3. In a copy of this folder:
 ## Keyboard tips for students
 
 - **Ctrl + Enter** runs the code.
-- **Tab** indents a line by 4 spaces, and **Shift + Tab** un-indents it.
+- **Tab** indents a line by 4 spaces, and **Shift + Tab** un-indents it. Select a few lines to
+  move them all at once.
 - After a line ending in `:`, pressing Enter indents the next line automatically.
 - To leave a code box with the keyboard, press **Esc** and then **Tab**.
