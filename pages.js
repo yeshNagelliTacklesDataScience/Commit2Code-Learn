@@ -396,7 +396,8 @@
       h("div", { class: "form" }, msg, btn),
       h("p", { class: "auth-switch" }, "No email? Look in the spam folder, or ", again, "."), sent,
       h("p", { class: "auth-switch" }, h("a", { href: "#dashboard", text: "Keep going as a guest for now" })),
-      h("p", { class: "auth-foot" }, "Wrong email? ", h("button", { type: "button", class: "link", text: "Log out", onclick: logOut }), " and sign up again."));
+      h("p", { class: "auth-foot" }, "Wrong email? ", h("button", { type: "button", class: "link", text: "Log out", onclick: logOut }), " and sign up again, or ",
+        h("a", { href: "#account", text: "delete this account" }), "."));
     // Notices by itself when the link is clicked in another tab.
     clearInterval(verifyTimer);
     let tries = 0;
@@ -572,9 +573,78 @@
   // ------------------------------------------------------- account settings
   const account = document.getElementById("account-app");
   let accountDrawn = false;
+  let leaving = false; // their account is being deleted, or was just now
+
+  function deleteSection() {
+    const password = Cloud.usesPassword();
+    const pass = passwordField("delete-password", false);
+    const msg = errorBox();
+    const busy = h("p", { class: "form-help", attrs: { role: "status" } });
+    const openBtn = h("button", { type: "button", class: "btn-line", text: "Delete my account" });
+    const btn = h("button", { type: "submit", class: "btn-red", text: "Delete it for good" });
+    const cancel = h("button", { type: "button", class: "btn-line", text: "Keep my account" });
+    const teacher = isTeacher();
+    const form = h("form", { class: "form", hidden: true, attrs: { novalidate: "" } },
+      h("p", { text: "This can't be undone. It deletes:" }),
+      h("ul", {}, [
+        "Your login, email, name" + (teacher ? "" : ", username") + " and account settings",
+        "Your code, projects, finished exercises and game scores",
+        teacher ? "Every class you made, with its join code, student list and leaderboard" : "Your place in any class, and your leaderboard scores",
+      ].map((t) => h("li", { text: t }))),
+      teacher ? h("p", { text: "Your students keep their own accounts and work." }) : null,
+      password ? pass.node : null, msg, h("div", { class: "form-buttons" }, btn, cancel), busy);
+    const show = (open) => {
+      form.hidden = !open;
+      openBtn.hidden = open;
+      msg.textContent = "";
+      pass.input.value = "";
+      if (!open) openBtn.focus();
+      else if (password) pass.input.focus();
+      else btn.focus();
+    };
+    openBtn.addEventListener("click", () => show(true));
+    cancel.addEventListener("click", () => show(false));
+    form.addEventListener("submit", act(btn, msg, async () => {
+      cancel.disabled = true;
+      busy.textContent = "Deleting… Keep this page open.";
+      leaving = true;
+      try {
+        await Cloud.deleteAccount(pass.input.value);
+      } catch (e) {
+        leaving = false;
+        throw e;
+      } finally {
+        cancel.disabled = false;
+        busy.textContent = "";
+      }
+    }));
+    return h("section", { class: "delete-account", attrs: { "aria-labelledby": "delete-h" } },
+      h("h2", { id: "delete-h", text: "Delete your account" }), openBtn, form);
+  }
+
   function drawAccount() {
-    if (page()[0] !== "account") { accountDrawn = false; return; }
+    if (page()[0] !== "account") {
+      accountDrawn = false;
+      if (S.status === "guest") leaving = false;
+      return;
+    }
+    if (S.status === "guest" && leaving) {
+      accountDrawn = false;
+      account.replaceChildren(h("h1", { text: "Your account is deleted" }),
+        h("p", { class: "lede", text: "Everything saved with it is gone too. You can still use every lesson and game as a guest." }),
+        h("p", {}, h("a", { class: "btn-amber", href: "#dashboard", text: "Continue as guest" })));
+      return;
+    }
     if (S.status === "guest") { location.replace("#login"); return; }
+    // Someone who never finished signing up can still delete what they started.
+    if (S.status === "unverified" || S.status === "needs-profile") {
+      if (accountDrawn) return;
+      accountDrawn = true;
+      account.replaceChildren(h("h1", { text: "Your account" }),
+        h("p", { class: "lede", text: "Signed in as " + S.user.email + ". You haven't finished signing up." }),
+        h("div", { class: "settings" }, deleteSection()));
+      return;
+    }
     if (S.status !== "ready") { accountDrawn = false; account.replaceChildren(h("p", { class: "lede", text: S.status === "loading" ? "Loading your account…" : "Your account isn't ready yet." })); return; }
     if (accountDrawn) return;
     accountDrawn = true;
@@ -599,7 +669,8 @@
           const btn = h("button", { type: "button", class: "btn-line", text: "Email me a link to change my password" });
           btn.addEventListener("click", act(btn, msg, async () => { await Cloud.resetPassword(S.profile.email); ok.textContent = "Sent to " + S.profile.email + "."; }));
           return h("div", { class: "form" }, btn, msg, ok);
-        })()));
+        })(),
+        deleteSection()));
   }
 
   // ------------------------------------------------------------ class page

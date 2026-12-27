@@ -220,8 +220,10 @@
   }
 
   let flushing = null;
+  let deleting = false; // while an account is being deleted, nothing new is saved to it
   function flush() {
     if (flushing) return flushing;
+    if (deleting) return Promise.resolve(false);
     if (state.status !== "ready" || state.blocked || !Store.hasUnsaved()) return Promise.resolve(true);
     flushing = save().finally(() => { flushing = null; });
     return flushing;
@@ -430,6 +432,117 @@
     await auth().signOut();
     // Work that couldn't be saved stays here for the next time this account logs in.
     if (uid && !Store.hasUnsaved(uid)) Store.clearAccount(uid);
+  }
+
+  // ------------------------------------------------- deleting an account
+  // Firestore has no "delete everything under here", so each record is listed and
+  // removed. Every step is safe to repeat, so pressing the button again after a
+  // dropped connection finishes the job.
+  async function deleteRefs(refs) {
+    for (let i = 0; i < refs.length; i += 400) { // one batch holds up to 500
+      const batch = db().batch();
+      refs.slice(i, i + 400).forEach((ref) => batch.delete(ref));
+      await withTimeout(batch.commit());
+    }
+  }
+  // Always asks the server: a saved copy could be missing records.
+  const refsIn = async (query) => (await query.get({ source: "server" })).docs.map((d) => d.ref);
+
+  // A class goes with its teacher: the code first, so no one joins halfway through.
+  async function deleteClass(cls) {
+    const path = "classes/" + cls.id;
+    const code = db().doc("joinCodes/" + cls.data().joinCode);
+    const boards = await Promise.all((window.C2C_GAMES.GOLF || []).map((p) => refsIn(db().collection(path + "/golf/" + p.id + "/entries"))));
+    await withTimeout(code.delete()).catch((e) => {
+      if (e.code !== "permission-denied") throw e; // already gone, from an earlier try
+    });
+    await deleteRefs(boards.flat());
+    await deleteRefs(await refsIn(db().collection(path + "/members")));
+    await withTimeout(cls.ref.delete());
+  }
+
+  // Closes any live game rooms this account opened, with the players' names in them.
+  async function deleteRooms(uid) {
+    const rtdb = window.firebase.database();
+    const slots = (await withTimeout(rtdb.ref("hosts/" + uid).once("value"))).val() || {};
+    const updates = {};
+    await Promise.all(Object.keys(slots).map(async (slot) => {
+      const host = (await withTimeout(rtdb.ref("rooms/" + slots[slot] + "/host").once("value"))).val();
+      updates["hosts/" + uid + "/" + slot] = null;
+      if (host === uid) updates["rooms/" + slots[slot]] = null;
+    }));
+    if (Object.keys(updates).length) await withTimeout(rtdb.ref().update(updates));
+  }
+
+  // The admin page only works for one account id, so losing it can't be undone.
+  async function isOwner() {
+    try {
+      await db().collection("users").limit(1).get({ source: "server" });
+      return true;
+    } catch (e) {
+      if (e.code === "permission-denied") return false;
+      throw e;
+    }
+  }
+
+  const usesPassword = () => !!state.user && state.user.providerData.some((p) => p.providerId === "password");
+
+  // Removes everything saved for this account, then the login itself.
+  async function deleteAccount(password) {
+    const fb = await connect();
+    const user = auth().currentUser;
+    if (!user || user.isAnonymous) throw fail("Log in first.");
+    const uid = user.uid;
+    // Firebase only deletes a login right after its password is typed. Checking
+    // first also means a wrong password leaves everything as it was.
+    if (usesPassword()) {
+      if (!password) throw fail("Type your password.");
+      try {
+        await user.reauthenticateWithCredential(fb.auth.EmailAuthProvider.credential(user.email, password));
+      } catch (e) {
+        if (/wrong-password|invalid-credential|invalid-login/.test(e.code || "")) throw fail("That password isn't right. Nothing was deleted.");
+        throw e;
+      }
+    } else {
+      await user.reauthenticateWithPopup(new fb.auth.GoogleAuthProvider());
+    }
+    if (await isOwner()) throw fail("This is the site owner's account. Deleting it would lock you out of the admin page for good.");
+
+    deleting = true;
+    try {
+      if (flushing) await flushing.catch(() => {});
+      const [profile, stats, taught, joined] = await Promise.all([
+        db().doc("users/" + uid).get({ source: "server" }),
+        db().doc("gameStats/" + uid).get({ source: "server" }),
+        db().collection("classes").where("teacherUid", "==", uid).get({ source: "server" }),
+        refsIn(db().collectionGroup("members").where("uid", "==", uid)),
+      ]);
+      const puzzles = Array.from(new Set((window.C2C_GAMES.GOLF || []).map((p) => p.id)
+        .concat(Object.keys((stats.data() || {}).golf || {}), Object.keys(Store.stats().golf))));
+      const boards = ["golfBoards/"].concat(joined.map((ref) => ref.parent.parent.path + "/golf/"));
+
+      await deleteRooms(uid);
+      for (const cls of taught.docs) await deleteClass(cls);
+      await deleteRefs(boards.flatMap((b) => puzzles.map((id) => db().doc(b + id + "/entries/" + uid))));
+      await deleteRefs(joined);
+      // The profile goes before the saved work. Without a profile, the rules stop
+      // other computers that are still logged in from saving that work again.
+      if (profile.exists) {
+        const name = profile.data().username;
+        await deleteRefs([profile.ref].concat(name ? [db().doc("usernames/" + name)] : []));
+      }
+      await deleteRefs(await refsIn(db().collection("progress/" + uid + "/code")));
+      await deleteRefs(await refsIn(db().collection("progress/" + uid + "/projects")));
+      await deleteRefs([db().doc("progress/" + uid), db().doc("gameStats/" + uid)]);
+      await withTimeout(user.delete());
+    } catch (e) {
+      throw fail("Your account isn't fully deleted yet. Check the internet, then try again to finish. If it keeps happening, email hello@commit2code.org.");
+    } finally {
+      deleting = false;
+    }
+    if (Store.uid === uid) Store.use(null);
+    Store.clearAccount(uid);
+    C2C.storage.remove(PENDING_KEY + uid);
   }
 
   // Someone under 13 who got as far as an account (only possible with Google).
@@ -680,7 +793,7 @@
     serverNow: () => Date.now() + serverOffset,
     serverOffset: () => serverOffset,
     signUp, logIn, googleSignIn, logOut, resetPassword, sendVerification, checkVerified,
-    finishProfile, dropAccount, cleanUsername, usernameOk, usernameFree, changeUsername, changeDisplayName,
+    finishProfile, dropAccount, deleteAccount, usesPassword, cleanUsername, usernameOk, usernameFree, changeUsername, changeDisplayName,
     joinClass, leaveClass, classCodeOk, cleanCode, Teacher, postGolf, golfBoard, Admin,
     retry: () => (auth().currentUser ? onUser(auth().currentUser) : Promise.resolve()),
   };

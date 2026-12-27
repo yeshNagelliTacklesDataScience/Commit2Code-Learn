@@ -68,9 +68,22 @@ The owner is set by account id in both rules files (`gbN7…`), not by anything 
 
 The page at `#privacy` says what the site saves and who can see it. It's in `index.html`
 (look for `tab-privacy`). If you change what the site saves, or who can see it, update that page and its date.
-To delete an account when someone asks, remove its data in the Firebase console under
-its user id: `users`, `usernames`, `progress` (and the `code` and `projects` lists inside it), `gameStats`, the class member and
-`golfBoards` entries, then the account itself under **Authentication → Users**.
+
+### Deleting an account
+
+Students and teachers can delete their own account at the bottom of the account page
+(`#account`). They type their password, and it removes the login, username, saved work,
+leaderboard scores and place in any class. For a teacher it also removes their classes.
+Students in those classes keep their accounts. The owner's account can't be deleted this way.
+
+When a parent asks and has the account's email and password, that's the easiest way. If
+they don't, remove its data in the Firebase console under
+its user id: `users`, `usernames`, `progress` (and the `code` and `projects` lists inside it), `gameStats`, the class member entry,
+its `entries` in `golfBoards` and in each class's `golf`, then the account itself under
+**Authentication → Users**. A blocked account's id stays in `blocked` in both databases.
+
+To take a student out of one class, the teacher uses **Remove from class** on the class
+page. The student keeps their account.
 
 ### Security rules
 
@@ -295,7 +308,7 @@ You need Node.js, Java, and Python 3. In a copy of this folder:
 1. Run `npm install --no-save firebase@10.12.2 @firebase/rules-unit-testing@3 firebase-tools@13`.
 2. Run `npx firebase emulators:start --project commit2code-games` and leave it open.
 3. In another window, run `node tests/rules-test.mjs`. It should end with
-   `109 passed, 0 failed`.
+   `127 passed, 0 failed`.
 4. To click around the site with pretend accounts, run `python3 -m http.server 8000`
    and open `http://localhost:8000/?emulator`. Links from verification emails show up
    in the emulator's window.
