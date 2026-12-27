@@ -363,7 +363,8 @@
     const panel = stageRoot.closest(".tab-panel");
     if (panel) {
       panel.classList.add("is-playing");
-      window.scrollTo(0, panel.offsetTop - 8);
+      // Leaves the link back to the dashboard on screen, just above the game.
+      window.scrollTo(0, document.querySelector(".layout > .back-home").offsetTop);
     }
     return session;
   }
@@ -477,7 +478,8 @@
           ? h("p", { class: "finish-live", text: s.live.finishNote || "Look at the big screen to see where you placed!" })
           : h("div", { class: "actions" },
             h("button", { type: "button", class: "btn-run", onclick: onAgain, text: "Play again" }),
-            h("a", { class: "btn-ghost", href: "#games", text: "Back to team games" }))));
+            h("a", { class: "btn-ghost", href: "#games", text: "Back to team games" }),
+            C2C.ui.homeLink("btn-ghost"))));
   }
 
   // ----------------------------------------------------------- DEBUG RACE
@@ -868,7 +870,8 @@
             results.replaceChildren(list, solvedBanner("Program complete in " + fmtTime(elapsed(s)) + "!", code3),
               h("div", { class: "actions" },
                 h("button", { type: "button", class: "btn-run", text: "Play again", onclick: () => startRelay(team, players, turnSeconds, challenge, routeKey) }),
-                h("a", { class: "btn-ghost", href: "#games", text: "Back to team games" })));
+                h("a", { class: "btn-ghost", href: "#games", text: "Back to team games" }),
+                C2C.ui.homeLink("btn-ghost")));
           }
           s.finished = true;
           clearInterval(s.tick);
@@ -1187,6 +1190,8 @@
     leave() {
       if (session && session.live) endSession();
     },
+    // The team game on this computer that isn't finished yet, if there is one.
+    inProgress: () => (session && !session.live && !session.finished ? { name: GAMES[session.type].title, href: "#games/" + session.routeKey } : null),
     isPlayingLive: () => !!(session && session.live && !session.finished),
   };
   C2C.checkCodeBook = CODE_BOOK;

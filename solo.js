@@ -80,7 +80,7 @@
   function gameFrame(title, topics, middle, right, ...content) {
     root.replaceChildren(
       h("header", { class: "solo-bar" }, h("div", { class: "solo-bar-in" },
-        h("div", { class: "solo-bar-left" }, h("p", { class: "solo-title", text: title }), middle,
+        h("div", { class: "solo-bar-left" }, C2C.ui.homeLink(), h("p", { class: "solo-title", text: title }), middle,
           h("p", {}, "Topics: " + topics.map(topicName).join(", ") + " ", h("a", { href: "#solo", text: "Change" }))),
         right)),
       ...content.flat());
@@ -115,7 +115,7 @@
     };
     const all = p.topics.length === allTopics.length;
     const game = GAMES.find((g) => g.id === p.game);
-    root.replaceChildren(h("div", { class: "page" },
+    root.replaceChildren(h("div", { class: "page" }, C2C.ui.homeLink(),
       h("h1", { text: "Play on your own" }),
       h("p", { class: "lede", text: "No room code needed. Pick a game, choose the topics you want to practice, and start." }),
       h("h2", { class: "step", text: "1. Pick a game" }),
@@ -200,7 +200,7 @@
         h("p", { class: "solo-kicker", text: "Out of lives" }),
         h("h1", { class: "solo-huge", text: "You reached level " + G.level }),
         h("p", { class: "lede", text: G.level > G.startBest ? (G.startBest ? "That beats your old best of level " + G.startBest + ". Nice run." : "That's your first score with these topics. Now beat it.") : G.level === G.startBest ? "That ties your best. Nice run." : "Your best with these topics is level " + G.startBest + ". " + topicName(missed[0]) + " tripped you up the most this run." }),
-        h("div", { class: "solo-actions" }, again, h("a", { class: "link", href: "#solo", text: "Change topics" })),
+        h("div", { class: "solo-actions" }, again, h("a", { class: "link", href: "#solo", text: "Change topics" }), C2C.ui.homeLink("link")),
         h("p", { class: "solo-sub", text: "Practice the ones that got you" }),
         h("ul", { class: "missed" }, missed.map((id) => h("li", {}, h("span", { text: topicName(id) + ": " + G.missed[id] + (G.missed[id] === 1 ? " miss" : " misses") }),
           C2C.LESSONS.find((l) => l.id === id).soon ? h("span", { class: "small", text: "Lesson coming soon" }) : h("a", { href: "#" + id + "/" + G.lastMissed[id].ex, text: "Practice this", attrs: { "aria-label": "Practice " + topicName(id) }, onclick: () => C2C.openFromGauntlet(G.lastMissed[id]) })))),

@@ -92,6 +92,12 @@ Open the site **on one of the club's computers** and run one exercise.
   blocking `cdn.jsdelivr.net`. Ask whoever manages the network to allow that
   address.
 
+## Getting back to the dashboard
+
+Every lesson, project and game has a **← Dashboard** link at the top left, and **Dashboard**
+is the first link in the header. For teachers the link says **← My classes**. If a student
+leaves a team game or live game before it ends, their dashboard shows **Back to the game**.
+
 ## Lessons
 
 A lesson shows one exercise at a time. The numbered boxes at the top jump to any
@@ -267,7 +273,7 @@ new version. The live site updates in a minute or two.
 
 **If you change any `.css` or `.js` file,** also bump
 the version number where `index.html` loads it (for example, change
-`games.js?v=8` to `games.js?v=9`) and upload `index.html` too. Otherwise browsers
+`games.js?v=9` to `games.js?v=10`) and upload `index.html` too. Otherwise browsers
 can keep the old copy for up to 10 minutes and the page may not load correctly.
 (`py-worker.js` gets its number in `app.js`.)
 
