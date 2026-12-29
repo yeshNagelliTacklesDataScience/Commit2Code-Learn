@@ -96,7 +96,10 @@ its `entries` in `golfBoards` and in each class's `golf`, then the account itsel
 **Authentication → Users**. A blocked account's id stays in `blocked` in both databases.
 
 To take a student out of one class, the teacher uses **Remove from class** on the class
-page. The student keeps their account.
+page. The student keeps their account, but the class code won't let them back in. To undo
+it, open **Removed students** under the class list and click **Let back in**, then have
+them type the code again. Someone who makes a whole new account can still join, so make a
+new code too if that's a worry.
 
 ### Security rules
 
@@ -177,6 +180,9 @@ Projects are in `project-data.js`. Copy `TICTACTOE`, change it, and add it to `P
 
 Then add its answers to `tests/check-projects.mjs` and run `node tests/check-projects.mjs`.
 
+Last, add its `id` to `projectIds()` near the top of `firestore.rules` and publish the rules
+in Firebase. Until you do, students' work on it won't save to their accounts.
+
 `input()` doesn't work inside a function on this site, so plan projects without that.
 
 ## Solo games
@@ -251,7 +257,14 @@ by itself. Students don't need accounts, but the host does.
 Scoring: points for each round solved (you choose 0, 1, or 2), plus an optional
 bonus for the first three players to finish everything (+5, +3, +2).
 
-- Click the × next to a name to remove a player. They can't rejoin that game.
+- Click the × next to a name to remove a player. They could still come back as a new
+  guest, so click **Lock game** once everyone is in. Players already in the game can still
+  refresh and come back.
+- A room holds up to 60 players. To change that, change `SEATS` in `live.js` and the
+  `seats` line in `database.rules.json`.
+- Finish times come from Firebase's clock, and a score can't go up before the game starts
+  or faster than one round every 2 seconds. Answers are still checked on the player's own
+  computer, so a determined student could fake a slower score.
 - If a student refreshes the page, they rejoin automatically where they left off.
 - On a shared computer, press **Log out** when you're done.
 - Rooms delete themselves after 12 hours.
@@ -321,7 +334,7 @@ You need Node.js, Java, and Python 3. In a copy of this folder:
 1. Run `npm install --no-save firebase@10.12.2 @firebase/rules-unit-testing@3 firebase-tools@13`.
 2. Run `npx firebase emulators:start --project commit2code-games` and leave it open.
 3. In another window, run `node tests/rules-test.mjs`. It should end with
-   `127 passed, 0 failed`.
+   `186 passed, 0 failed`.
 4. To click around the site with pretend accounts, run `python3 -m http.server 8000`
    and open `http://localhost:8000/?emulator`. Links from verification emails show up
    in the emulator's window.

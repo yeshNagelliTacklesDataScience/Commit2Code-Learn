@@ -15,6 +15,7 @@
   const CODE_CHARS = "ACDEFHJKMNPRTUVWXY3479";
   const ROOM_MAX_AGE_MS = 12 * 60 * 60 * 1000;
   const SLOTS = ["s1", "s2", "s3"]; // each account can have 3 rooms open at once
+  const SEATS = 60; // the most players in one room (database.rules.json has the same number)
   const SAVED_KEY = "c2c-live-player";
   const HOST_PREFS_KEY = "c2c-live-host-prefs";
 
@@ -111,8 +112,9 @@
 
     function stopListening() {
       if (!state) return;
-      state.listeners.forEach(([ref, ev, fn]) => ref.off(ev, fn));
-      state.listeners = [];
+      const list = state.listeners;
+      state.listeners = []; // first, because off() can set off the other listeners
+      list.forEach(([ref, ev, fn]) => ref.off(ev, fn));
     }
 
     function showForm(message, prefill) {
@@ -170,6 +172,29 @@
       return e;
     }
 
+    // Every new player takes one of the room's numbered seats, which is how the rules
+    // limit a room's size. If someone else gets a seat first, this tries the next one.
+    async function takeSeat(roomRef, uid, record) {
+      let denied;
+      for (let i = 0; i < 8; i++) {
+        const room = (await roomRef.once("value")).val() || {};
+        if (room.locked) throw userError("Your teacher locked this game, so no one new can join.");
+        const players = room.players || {};
+        const seats = room.seats || {};
+        const free = Array.from({ length: SEATS }, (_, n) => "s" + n).filter((s) => !seats[s] || !players[seats[s]]);
+        if (!free.length) throw userError("This game is full. " + SEATS + " players is the most.");
+        // A random seat, because a whole class often joins in the same second.
+        const seat = free[Math.floor(Math.random() * free.length)];
+        const updates = {};
+        updates["players/" + uid] = Object.assign({ seat: seat }, record);
+        updates["seats/" + seat] = uid;
+        try { await roomRef.update(updates); return; } catch (e) { denied = e; }
+        // Rules published before seats existed refuse them, so join without one.
+        if (i === 0) { try { await roomRef.child("players/" + uid).update(record); return; } catch (e) { /* newer rules */ } }
+      }
+      throw denied;
+    }
+
     async function join(code, name) {
       let fb;
       try { fb = await connect(); } catch (e) { throw userError(CONNECT_ERROR); }
@@ -185,8 +210,8 @@
       const playerRef = roomRef.child("players/" + user.uid);
       const existing = (room.players && room.players[user.uid]) || null;
       const record = { name: name, online: true, joinedAt: existing && existing.joinedAt ? existing.joinedAt : TIMESTAMP() };
-      if (!existing) { record.done = 0; record.solved = 0; record.penalty = 0; }
-      await playerRef.update(record);
+      if (existing) await playerRef.update(record);
+      else await takeSeat(roomRef, user.uid, Object.assign(record, { done: 0, solved: 0, penalty: 0 }));
       playerRef.child("online").onDisconnect().set(false);
       savedPlayer.set({ code: code, name: name });
       if (location.hash !== "#join/" + code) history.replaceState(null, "", "#join/" + code);
@@ -286,11 +311,14 @@
 
     function leave() {
       if (!state) return;
-      const ref = state.playerRef;
-      const name = state.name;
+      const { roomRef, uid, name } = state;
+      const me = (state.room.players || {})[uid];
       stopListening();
       savedPlayer.clear();
-      ref.remove().catch(() => {});
+      const updates = {};
+      updates["players/" + uid] = null;
+      if (me && me.seat) updates["seats/" + me.seat] = null;
+      roomRef.update(updates).catch(() => {});
       history.replaceState(null, "", "#join");
       showForm("", { name: name });
     }
@@ -645,11 +673,15 @@
       const players = room.players || {};
       const total = room.count;
       const list = Object.keys(players).map((uid) => Object.assign({ uid: uid }, players[uid]));
+      // The finish time comes from Firebase's clock, not from the player's computer.
+      list.forEach((p) => {
+        p.finished = p.finished && p.finishedAt ? Math.max(1, p.finishedAt - room.startedAt + (p.penalty || 0)) : 0;
+        p.done = Math.min(p.done || 0, total);
+        p.solved = Math.min(p.solved || 0, p.done);
+      });
       const finishers = list.filter((p) => p.finished && (p.solved || 0) >= total).sort((a, b) => a.finished - b.finished);
       const bonuses = [5, 3, 2];
       list.forEach((p) => {
-        p.solved = p.solved || 0;
-        p.done = p.done || 0;
         const place = finishers.indexOf(p);
         p.place = place >= 0 ? place + 1 : 0;
         p.points = (room.perRound || 0) * p.solved + (room.bonus && place >= 0 && place < 3 ? bonuses[place] : 0);
@@ -682,12 +714,22 @@
     }
 
     function removePlayer(p) {
-      if (!window.confirm("Remove " + p.name + " from this game?")) return;
+      if (!window.confirm("Remove " + p.name + " from this game?" + (room.locked ? "" : " To stop them from coming back with a new name, lock the game too."))) return;
       const updates = {};
       updates["banned/" + p.uid] = true;
       updates["players/" + p.uid] = null;
+      if (p.seat) updates["seats/" + p.seat] = null;
       roomRef.update(updates).catch(() => {});
     }
+
+    // Once everyone is in, the host can stop anyone new from joining. Players who
+    // are already in can still refresh the page and come back.
+    function lockButton() {
+      return h("button", { type: "button", class: "sb-btn", id: "live-lock", text: room.locked ? "Unlock game" : "Lock game", attrs: { title: room.locked ? "Let new players join" : "Stop new players from joining" }, onclick: () => {
+        roomRef.update({ locked: !room.locked }).catch(() => {});
+      } });
+    }
+    const lockNote = () => (room.locked ? " · Locked, no one new can join" : "");
 
     function draw() {
       if (!room || !root || root.hidden) return;
@@ -714,7 +756,7 @@
             h("p", { class: "live-join-sub", text: gameSummary(room) })),
           qrNode(joinUrl(roomCode))),
         h("div", { class: "live-players" },
-          h("p", { class: "live-count", text: players.length + (room.game === "relay" ? (players.length === 1 ? " team joined" : " teams joined") : (players.length === 1 ? " player joined" : " players joined")) }),
+          h("p", { class: "live-count", text: players.length + (room.game === "relay" ? (players.length === 1 ? " team joined" : " teams joined") : (players.length === 1 ? " player joined" : " players joined")) + lockNote() }),
           h("div", { class: "live-chips" },
             players.length ? players.map((p) => h("span", { class: "live-chip" + (p.online === false ? " offline" : "") },
               h("span", { text: p.name }),
@@ -723,6 +765,7 @@
         h("div", { class: "sb-bottom" },
           h("div", { class: "sb-bottom-left" },
             startBtn,
+            lockButton(),
             h("button", { type: "button", class: "sb-btn", text: "Cancel game", onclick: () => {
               if (window.confirm("Cancel this game? Everyone will be sent back to the Join screen.")) closeRoom().catch(() => {});
             } }))));
@@ -737,7 +780,7 @@
         h("div", { class: "live-head" },
           h("p", { class: "live-game-name", text: gameSummary(room) }),
           h("p", { class: "sb-time live-clock", id: "live-clock", text: fmtTime(serverNow() - (room.startedAt || serverNow())) }),
-          h("p", { class: "live-finished-count", text: doneCount + " of " + list.length + " finished" })),
+          h("p", { class: "live-finished-count", text: doneCount + " of " + list.length + " finished" + lockNote() })),
         h("ol", { class: "live-board" },
           list.map((p, i) => h("li", { class: "live-row" + (p.place && p.place <= 3 ? " medal-" + p.place : "") + (p.online === false ? " offline" : "") },
             h("span", { class: "live-rank", text: String(i + 1) }),
@@ -751,7 +794,8 @@
           h("div", { class: "sb-bottom-left" },
             h("button", { type: "button", class: "sb-btn sb-btn-main", id: "live-end", text: "End game", onclick: () => {
               if (window.confirm("End the game for everyone and show the results?")) roomRef.update({ status: "ended", endedAt: TIMESTAMP() }).catch(() => {});
-            } })),
+            } }),
+            lockButton()),
           h("p", { class: "sb-keys", text: "Points: " + (room.perRound || 0) + (room.game === "relay" ? " for finishing" : " per round solved") + (room.bonus ? " · finishing bonus 1st +5, 2nd +3, 3rd +2" : "") })));
     }
 

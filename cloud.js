@@ -547,22 +547,24 @@
         db().doc("users/" + uid).get({ source: "server" }),
         db().doc("gameStats/" + uid).get({ source: "server" }),
         db().collection("classes").where("teacherUid", "==", uid).get({ source: "server" }),
-        refsIn(db().collectionGroup("members").where("uid", "==", uid)),
+        db().collectionGroup("members").where("uid", "==", uid).get({ source: "server" }).then((s) => s.docs),
       ]);
       const puzzles = Array.from(new Set((window.C2C_GAMES.GOLF || []).map((p) => p.id)
         .concat(Object.keys((stats.data() || {}).golf || {}), Object.keys(Store.stats().golf))));
-      const boards = ["golfBoards/"].concat(joined.map((ref) => ref.parent.parent.path + "/golf/"));
+      const boards = ["golfBoards/"].concat(joined.map((d) => d.ref.parent.parent.path + "/golf/"));
+      // The rules only let go of a "removed" record together with the profile.
+      const kept = joined.filter((d) => d.data().removed).map((d) => d.ref);
 
       await deleteRooms(uid);
       for (const cls of taught.docs) await deleteClass(cls);
       await deleteRefs(boards.flatMap((b) => puzzles.map((id) => db().doc(b + id + "/entries/" + uid))));
-      await deleteRefs(joined);
+      await deleteRefs(joined.filter((d) => !d.data().removed).map((d) => d.ref));
       // The profile goes before the saved work. Without a profile, the rules stop
       // other computers that are still logged in from saving that work again.
       if (profile.exists) {
         const name = profile.data().username;
-        await deleteRefs([profile.ref].concat(name ? [db().doc("usernames/" + name)] : []));
-      }
+        await deleteRefs([profile.ref].concat(name ? [db().doc("usernames/" + name)] : [], kept));
+      } else await deleteRefs(kept);
       await deleteRefs(await refsIn(db().collection("progress/" + uid + "/code")));
       await deleteRefs(await refsIn(db().collection("progress/" + uid + "/projects")));
       await deleteRefs([db().doc("progress/" + uid), db().doc("gameStats/" + uid)]);
@@ -647,7 +649,7 @@
   async function loadClasses() {
     const uid = state.user.uid;
     const snap = await db().collectionGroup("members").where("uid", "==", uid).get();
-    const ids = snap.docs.map((d) => d.ref.parent.parent.id);
+    const ids = snap.docs.filter((d) => !d.data().removed).map((d) => d.ref.parent.parent.id);
     const classes = await Promise.all(ids.map((id) => db().doc("classes/" + id).get().catch(() => null)));
     if (!state.user || state.user.uid !== uid) return;
     setState({ classes: classes.filter((c) => c && c.exists).map((c) => ({ id: c.id, name: c.data().name, archived: c.data().archived })) });
@@ -672,7 +674,11 @@
         uid: uid, displayName: name, joinCode: code, joinedAt: NOW(), progress: Store.summary(), updatedAt: NOW(),
       });
     } catch (e) {
-      if (e.code === "permission-denied") throw fail("That code doesn't work any more. Ask your teacher for the new one.");
+      if (e.code === "permission-denied") {
+        const mine = await db().doc("classes/" + classId + "/members/" + uid).get().catch(() => null);
+        if (mine && mine.exists && mine.data().removed) throw fail("Your teacher removed you from this class. Ask them to let you back in.");
+        throw fail("That code doesn't work any more. Ask your teacher for the new one.");
+      }
       throw e;
     }
     await loadClasses();
@@ -713,7 +719,8 @@
     },
     async members(classId) {
       const snap = await db().collection("classes/" + classId + "/members").get();
-      return snap.docs.map((d) => d.data()).sort((a, b) => a.displayName.localeCompare(b.displayName));
+      const all = snap.docs.map((d) => d.data()).sort((a, b) => a.displayName.localeCompare(b.displayName));
+      return { students: all.filter((m) => !m.removed), removed: all.filter((m) => m.removed) };
     },
     async create(rawName) {
       const name = cleanName(rawName);
@@ -744,8 +751,20 @@
     async removeStudent(classId, uid) {
       await Promise.all((window.C2C_GAMES.GOLF || []).map((p) =>
         db().doc("classes/" + classId + "/golf/" + p.id + "/entries/" + uid).delete().catch(() => {})));
-      await db().doc("classes/" + classId + "/members/" + uid).delete();
+      // The record stays, marked as removed, so the class code won't let them back in.
+      // Returns false if the published rules are older than this and can't do that yet.
+      const ref = db().doc("classes/" + classId + "/members/" + uid);
+      try {
+        await ref.update({ removed: true, progress: {} });
+        return true;
+      } catch (e) {
+        if (e.code !== "permission-denied") throw e;
+        await ref.delete();
+        return false;
+      }
     },
+    // The student has to type the class code again.
+    letBackIn: (classId, uid) => db().doc("classes/" + classId + "/members/" + uid).delete(),
   };
 
   // ----------------------------------------------------------- leaderboards
@@ -807,11 +826,11 @@
         db().collection("classes").where("teacherUid", "==", uid).get(),
         db().collectionGroup("members").where("uid", "==", uid).get(),
       ]);
-      const classes = await Promise.all(joined.docs.map((d) => d.ref.parent.parent.get()));
+      const classes = await Promise.all(joined.docs.filter((d) => !d.data().removed).map((d) => d.ref.parent.parent.get()));
       user.blocked = blocked.exists;
       user.teaches = taught.docs.map((d) => d.data().name);
       user.joined = classes.filter((c) => c.exists).map((c) => c.data().name);
-      user.lastActive = joined.docs.reduce((t, d) => Math.max(t, d.data().updatedAt ? d.data().updatedAt.toMillis() : 0), 0);
+      user.lastActive = joined.docs.reduce((t, d) => Math.max(t, C2C.millis(d.data().updatedAt)), 0);
       return user;
     },
     // Both databases check their own list, so write to both.

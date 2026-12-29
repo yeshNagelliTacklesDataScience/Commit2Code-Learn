@@ -698,7 +698,7 @@
 
   // ------------------------------------------------------------ class page
   const classRoot = document.getElementById("class-app");
-  const T = { loaded: null, classes: [], at: null, members: {}, note: "" };
+  const T = { loaded: null, classes: [], at: null, members: {}, removed: {}, note: "" };
 
   async function loadTeacher(uid) {
     T.loaded = uid;
@@ -707,7 +707,7 @@
       if (!T.classes.some((c) => c.id === T.at)) T.at = T.classes.length ? T.classes[0].id : null;
       // The list shows how many students each class has, so load them all.
       const all = await Promise.all(T.classes.map((c) => Cloud.Teacher.members(c.id)));
-      T.classes.forEach((c, i) => { T.members[c.id] = all[i]; });
+      T.classes.forEach((c, i) => { T.members[c.id] = all[i].students; T.removed[c.id] = all[i].removed; });
       T.problem = "";
     } catch (e) {
       T.problem = Cloud.friendly(e);
@@ -730,17 +730,19 @@
   }
 
   function studentRow(cls, m) {
+    // Students' browsers write this record, so don't trust that every part is filled in right.
     const p = m.progress || {};
     const done = Math.min(Number(p.done) || 0, C2C.TOTAL_EXERCISES);
     const tries = p.exercises || {};
     const removeBtn = h("button", { type: "button", class: "link link-red", text: "Remove from class", attrs: { "aria-label": "Remove " + m.displayName + " from class" } });
     removeBtn.addEventListener("click", () => {
-      if (!window.confirm("Remove " + m.displayName + " from " + cls.name + "? They keep their account and progress.")) return;
+      if (!window.confirm("Remove " + m.displayName + " from " + cls.name + "? They can't join again unless you let them back in. They keep their account and progress.")) return;
       act(removeBtn, null, async () => {
         try {
-          await Cloud.Teacher.removeStudent(cls.id, m.uid);
+          const keptOut = await Cloud.Teacher.removeStudent(cls.id, m.uid);
           T.members[cls.id] = T.members[cls.id].filter((x) => x.uid !== m.uid);
-          T.note = m.displayName + " was removed from " + cls.name + ".";
+          if (keptOut) T.removed[cls.id].push(m);
+          T.note = m.displayName + " was removed from " + cls.name + (keptOut ? "." : ". Make a new code so they can't join again.");
         } catch (e) { T.note = Cloud.friendly(e); }
         drawClass(true);
       })();
@@ -748,14 +750,32 @@
     const detail = C2C.LESSONS.map((l) => ({ l: l, list: l.exercises.filter((e) => tries[e.id]) })).filter((x) => x.list.length);
     return h("tr", {},
       h("td", { class: "cell-name", text: m.displayName }),
-      h("td", { text: m.joinedAt ? day(m.joinedAt.toMillis()) : "" }),
-      h("td", { text: m.updatedAt ? ago(m.updatedAt.toMillis()) : "" }),
+      h("td", { text: C2C.millis(m.joinedAt) ? day(C2C.millis(m.joinedAt)) : "" }),
+      h("td", { text: C2C.millis(m.updatedAt) ? ago(C2C.millis(m.updatedAt)) : "" }),
       h("td", { class: "cell-progress" },
         h("div", { class: "bar-row" }, h("span", { class: "bar" }, h("span", { attrs: { style: "width:" + Math.round(done / C2C.TOTAL_EXERCISES * 100) + "%" } })), h("span", { class: "bar-num", text: done + " of " + C2C.TOTAL_EXERCISES })),
         detail.length ? h("details", { class: "tries" }, h("summary", { text: "On " + String(p.topic || detail[detail.length - 1].l.name) }),
           detail.map(({ l, list }) => h("p", {}, h("b", { text: l.name + ": " }), list.map((e) => e.name + (tries[e.id].done ? " ✓" : "") + " (" + tries[e.id].attempts + (tries[e.id].attempts === 1 ? " try)" : " tries)")).join(", "))))
           : h("span", { class: "small", text: "Not started" })),
       h("td", { class: "cell-action" }, removeBtn));
+  }
+
+  function removedList(cls) {
+    const list = T.removed[cls.id] || [];
+    if (!list.length) return null;
+    return h("details", { class: "removed-list" }, h("summary", { text: "Removed students (" + list.length + ")" }),
+      h("ul", { class: "class-list" }, list.map((m) => {
+        const btn = h("button", { type: "button", class: "link", text: "Let back in", attrs: { "aria-label": "Let " + m.displayName + " back in" } });
+        btn.addEventListener("click", act(btn, null, async () => {
+          try {
+            await Cloud.Teacher.letBackIn(cls.id, m.uid);
+            T.removed[cls.id] = list.filter((x) => x.uid !== m.uid);
+            T.note = m.displayName + " can join again with the class code.";
+          } catch (e) { T.note = Cloud.friendly(e); }
+          drawClass(true);
+        }));
+        return h("li", {}, h("span", { text: m.displayName }), btn);
+      })));
   }
 
   let classKey = "";
@@ -765,9 +785,9 @@
     // when the account is ready, so a class name they're typing isn't lost.
     const fresh = S.isNew && isTeacher() && ["loading", "ready"].includes(S.status);
     const key = fresh ? "new" + S.profile.uid : S.status + (S.profile ? S.profile.kind + S.profile.uid : "");
-    if (fresh && S.status === "ready" && key === classKey && !T.loaded) Object.assign(T, { loaded: S.user.uid, owner: S.user.uid, classes: [], members: {}, at: null, note: "", problem: "" });
+    if (fresh && S.status === "ready" && key === classKey && !T.loaded) Object.assign(T, { loaded: S.user.uid, owner: S.user.uid, classes: [], members: {}, removed: {}, at: null, note: "", problem: "" });
     if (S.status === "ready" && isTeacher() && T.loaded !== S.user.uid) {
-      if (T.owner !== S.user.uid) Object.assign(T, { owner: S.user.uid, classes: [], members: {}, at: null, note: "" });
+      if (T.owner !== S.user.uid) Object.assign(T, { owner: S.user.uid, classes: [], members: {}, removed: {}, at: null, note: "" });
       loadTeacher(S.user.uid);
       if (!T.classes.length) { classRoot.replaceChildren(h("p", { class: "lede", text: "Loading your classes…" })); return; }
     } else if (!force && key === classKey) return;
@@ -842,10 +862,11 @@
           h("div", { class: "code-actions" }, copyBtn, codeBtn)),
         T.note ? h("p", { class: "note", text: T.note, attrs: { role: "status" } }) : null,
         h("h2", { class: "students-h", text: "Students" }),
-        !members ? h("p", { text: "Loading…" }) : !members.length ? h("p", { class: "empty", text: "No one has joined yet. Share the join code above with your students." }) : h("div", { class: "table-wrap" }, h("table", { class: "students" },
+        !members ? h("p", { text: "Loading…" }) : !members.length ? h("p", { class: "empty", text: ((T.removed[cls.id] || []).length ? "No one is in this class right now." : "No one has joined yet.") + " Share the join code above with your students." }) : h("div", { class: "table-wrap" }, h("table", { class: "students" },
           h("thead", {}, h("tr", {}, ["Name", "Joined class", "Last active", "Progress"].map((t) => h("th", { text: t, attrs: { scope: "col" } })), h("th", {}, h("span", { class: "sr-only", text: "Actions" })))),
           h("tbody", {}, members.map((m) => studentRow(cls, m))))),
-        h("p", { class: "small", text: "You see only students who joined this class, and only their display name and progress. Their email address stays private. Removing a student takes them out of the class but keeps their account and progress." }))));
+        removedList(cls),
+        h("p", { class: "small", text: "You see only students who joined this class, and only their display name and progress. Their email address stays private. Removing a student takes them out of the class and stops them from joining again, but keeps their account and progress." }))));
   }
 
   // --------------------------------------------------------------- updates
