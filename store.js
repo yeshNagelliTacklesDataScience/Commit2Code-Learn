@@ -35,6 +35,9 @@
     return node;
   };
 
+  // A saved date as a number, or 0 if it's missing or isn't a date.
+  C2C.millis = (at) => (at && typeof at.toMillis === "function" ? at.toMillis() : 0);
+
   // The test settings in the address (?pyodide=, ?emulator=) only work on a
   // developer's own computer, so a shared link can't load someone else's code.
   C2C.isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);

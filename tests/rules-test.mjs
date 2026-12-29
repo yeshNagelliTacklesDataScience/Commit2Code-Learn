@@ -62,7 +62,12 @@ await t('student joins with code', ok(setDoc(doc(fs(S), 'classes/c1/members/stu'
 await t('student cannot join as someone else', no(setDoc(doc(fs(S), 'classes/c1/members/stu2'), member('stu2', 'X', 'ABCD23'))));
 await t('student reads class', ok(getDoc(doc(fs(S), 'classes/c1'))));
 await t('non-member cannot read class', no(getDoc(doc(fs(S2), 'classes/c1'))));
-await t('student updates summary', ok(updateDoc(doc(fs(S), 'classes/c1/members/stu'), { progress: { e1: { done: true } }, updatedAt: serverTimestamp() })));
+await t('student updates summary', ok(updateDoc(doc(fs(S), 'classes/c1/members/stu'), { progress: { done: 1, topic: 'Loops', exercises: { e1: { done: true, attempts: 2 } } }, updatedAt: serverTimestamp() })));
+await t('last active must be a real date', no(updateDoc(doc(fs(S), 'classes/c1/members/stu'), { updatedAt: 'x' })));
+await t('last active cannot be left out of date', no(updateDoc(doc(fs(S), 'classes/c1/members/stu'), { displayName: 'Sam' })));
+await t('junk in the class summary denied', no(updateDoc(doc(fs(S), 'classes/c1/members/stu'), { progress: { x: 'y' }, updatedAt: serverTimestamp() })));
+await t('joining with a fake date denied', no(setDoc(doc(fs(S2), 'classes/c1/members/stu2'), { ...member('stu2', 'Ana', 'ABCD23'), updatedAt: 1 })));
+await t('teacher cannot make spare codes for a class', no(setDoc(doc(fs(T), 'joinCodes/SPARE2'), { classId: 'c1', teacherUid: 'teach' })));
 await t('student cannot edit joinCode on member', no(updateDoc(doc(fs(S), 'classes/c1/members/stu'), { joinCode: 'X' })));
 await t('teacher lists members', ok(getDocs(collection(fs(T), 'classes/c1/members'))));
 await t('other teacher cannot list members', no(getDocs(collection(fs(T2), 'classes/c1/members'))));
@@ -78,7 +83,16 @@ await t('student cannot list others memberships', no(getDocs(query(collectionGro
   await t('teacher makes new code', ok(b.commit())); }
 await t('old code no longer joins', no(setDoc(doc(fs(S2), 'classes/c1/members/stu2'), member('stu2', 'Ana', 'ABCD23'))));
 await t('new code joins', ok(setDoc(doc(fs(S2), 'classes/c1/members/stu2'), member('stu2', 'Ana', 'NEWC23'))));
-await t('teacher removes student', ok(deleteDoc(doc(fs(T), 'classes/c1/members/stu2'))));
+await t('student cannot mark a member removed', no(updateDoc(doc(fs(S2), 'classes/c1/members/stu2'), { removed: true, progress: {} })));
+await t('other teacher cannot remove a student', no(updateDoc(doc(fs(T2), 'classes/c1/members/stu2'), { removed: true, progress: {} })));
+await t('teacher removes student', ok(updateDoc(doc(fs(T), 'classes/c1/members/stu2'), { removed: true, progress: {} })));
+await t('removed student cannot rejoin', no(setDoc(doc(fs(S2), 'classes/c1/members/stu2'), member('stu2', 'Ana', 'NEWC23'))));
+await t('removed student cannot undo it', no(updateDoc(doc(fs(S2), 'classes/c1/members/stu2'), { removed: false })));
+await t('removed student cannot delete the record', no(deleteDoc(doc(fs(S2), 'classes/c1/members/stu2'))));
+await t('removed student cannot read the class', no(getDoc(doc(fs(S2), 'classes/c1'))));
+await t('teacher lets the student back in', ok(deleteDoc(doc(fs(T), 'classes/c1/members/stu2'))));
+await t('and the student can join again', ok(setDoc(doc(fs(S2), 'classes/c1/members/stu2'), member('stu2', 'Ana', 'NEWC23'))));
+await t('teacher removes them again', ok(updateDoc(doc(fs(T), 'classes/c1/members/stu2'), { removed: true, progress: {} })));
 await t('student leaves', ok(deleteDoc(doc(fs(S), 'classes/c1/members/stu'))));
 await t('owner changes kind', ok(updateDoc(doc(fs(O), 'users/stu'), { kind: 'teacher' })));
 await t('student cannot block', no(setDoc(doc(fs(S), 'blocked/stu2'), { at: 1 })));
@@ -135,15 +149,23 @@ await t('owner clears a bad username', ok(updateDoc(doc(fs(O), 'users/stu'), { u
 
 // ---------- guided projects ----------
 const proj = (code, hints, complete) => ({ code, hintsOpened: hints, complete, updatedAt: serverTimestamp() });
-await t('student autosaves project', ok(setDoc(doc(fs(S), 'progress/stu/projects/calculator'), proj('a = 1', [], false))));
-await t('student opens hint', ok(updateDoc(doc(fs(S), 'progress/stu/projects/calculator'), { hintsOpened: [0], updatedAt: serverTimestamp() })));
-await t('student completes project', ok(updateDoc(doc(fs(S), 'progress/stu/projects/calculator'), { complete: true, completedAt: serverTimestamp(), updatedAt: serverTimestamp() })));
-await t('reset to template keeps completion', ok(updateDoc(doc(fs(S), 'progress/stu/projects/calculator'), { code: '# start here', hintsOpened: [], updatedAt: serverTimestamp() })));
-await t('cannot un-complete', no(updateDoc(doc(fs(S), 'progress/stu/projects/calculator'), { complete: false, updatedAt: serverTimestamp() })));
-await t('code over 50,000 chars denied', no(setDoc(doc(fs(S), 'progress/stu/projects/big'), proj('x'.repeat(50001), [], false))));
-await t('history field denied', no(setDoc(doc(fs(S), 'progress/stu/projects/hist'), { ...proj('a', [], false), versions: ['a'] })));
-await t('guest cannot save project', no(setDoc(doc(fs(G), 'progress/g1/projects/calculator'), proj('a', [], false))));
-await t('teacher cannot read project code', no(getDoc(doc(fs(T), 'progress/stu/projects/calculator'))));
+await t('student autosaves project', ok(setDoc(doc(fs(S), 'progress/stu/projects/tictactoe'), proj('a = 1', [], false))));
+await t('student opens hint', ok(updateDoc(doc(fs(S), 'progress/stu/projects/tictactoe'), { hintsOpened: [0], updatedAt: serverTimestamp() })));
+await t('student completes project', ok(updateDoc(doc(fs(S), 'progress/stu/projects/tictactoe'), { complete: true, completedAt: serverTimestamp(), updatedAt: serverTimestamp() })));
+await t('reset to template keeps completion', ok(updateDoc(doc(fs(S), 'progress/stu/projects/tictactoe'), { code: '# start here', hintsOpened: [], updatedAt: serverTimestamp() })));
+await t('cannot un-complete', no(updateDoc(doc(fs(S), 'progress/stu/projects/tictactoe'), { complete: false, updatedAt: serverTimestamp() })));
+await t('code over 50,000 chars denied', no(setDoc(doc(fs(S), 'progress/stu/projects/tictactoe'), proj('x'.repeat(50001), [], true))));
+await t('history field denied', no(setDoc(doc(fs(S), 'progress/stu/projects/tictactoe'), { ...proj('a', [], true), versions: ['a'] })));
+await t('guest cannot save project', no(setDoc(doc(fs(G), 'progress/g1/projects/tictactoe'), proj('a', [], false))));
+await t('teacher cannot read project code', no(getDoc(doc(fs(T), 'progress/stu/projects/tictactoe'))));
+
+await t('unknown project denied', no(setDoc(doc(fs(S), 'progress/stu/projects/junk1'), proj('a', [], false))));
+await t('unknown exercise denied', no(setDoc(doc(fs(S), 'progress/stu/code/junk1'), { code: 'x', updatedAt: serverTimestamp() })));
+await t('playground code saves', ok(setDoc(doc(fs(S), 'progress/stu/code/playground'), { code: 'x', updatedAt: serverTimestamp() })));
+const many = (n) => Object.fromEntries([...Array(n)].map((_, i) => ['k' + i, 1]));
+await t('too many exercises denied', no(setDoc(doc(fs(S), 'progress/stu'), { exercises: many(101), updatedAt: serverTimestamp() })));
+await t('too many game stats denied', no(setDoc(doc(fs(S), 'gameStats/stu'), { gauntlet: many(201), updatedAt: serverTimestamp() })));
+await t('every mix of topics fits in game stats', ok(setDoc(doc(fs(S), 'gameStats/stu'), { gauntlet: many(127), daily: {}, golf: {}, updatedAt: serverTimestamp() })));
 
 // ---------- deleting an account ----------
 { const D = acct('del', 'd@x.org');
@@ -159,7 +181,7 @@ await t('teacher cannot read project code', no(getDoc(doc(fs(T), 'progress/stu/p
     b.set(doc(fs(D), 'gameStats/del'), { golf: {}, ...stamp() });
     for (let i = 1; i <= 30; i++) b.set(doc(fs(D), 'progress/del/code/e' + i), { code: 'x', ...stamp() });
     await b.commit(); })()));
-  await setDoc(doc(fs(D), 'progress/del/projects/calculator'), proj('a', [], true));
+  await setDoc(doc(fs(D), 'progress/del/projects/tictactoe'), proj('a', [], true));
   await setDoc(doc(fs(D), 'classes/c1/members/del'), member('del', 'Dee', 'NEWC23'));
   await setDoc(doc(fs(D), 'classes/c1/golf/g1/entries/del'), entry('dee_codes', 40));
   await t('cannot delete someone elses profile', no(remove(S, 'users/del', 'usernames/dee_codes')));
@@ -172,8 +194,14 @@ await t('teacher cannot read project code', no(getDoc(doc(fs(T), 'progress/stu/p
   await t('still logged in: cannot save new work', no(setDoc(doc(fs(D), 'progress/del/code/new'), { code: 'x', ...stamp() })));
   await t('still logged in: cannot save new game stats', no((async () => { await remove(D, 'gameStats/del'); await setDoc(doc(fs(D), 'gameStats/del'), { golf: {}, ...stamp() }); })()));
   await t('still logged in: cannot rejoin class', no(setDoc(doc(fs(D), 'classes/c1/members/del'), member('del', 'Dee', 'NEWC23'))));
-  await t('deletes own saved work', ok(remove(D, 'progress/del/code/e1', 'progress/del/projects/calculator', 'progress/del')));
+  await t('deletes own saved work', ok(remove(D, 'progress/del/code/e1', 'progress/del/projects/tictactoe', 'progress/del')));
   await t('username is free again', ok(claim(T, 'teach', 'dee_codes', 'pyfox')));
+  // A removed student can still delete their account, along with the removed record.
+  const X = acct('gone', 'x@x.org');
+  await setDoc(doc(fs(X), 'users/gone'), user('student', 'x@x.org', 'Xi'));
+  await setDoc(doc(fs(X), 'classes/c1/members/gone'), member('gone', 'Xi', 'NEWC23'));
+  await updateDoc(doc(fs(T), 'classes/c1/members/gone'), { removed: true, progress: {} });
+  await t('removed student deletes account and record together', ok(remove(X, 'users/gone', 'classes/c1/members/gone')));
   // A blocked account can still delete itself, but that doesn't lift the block.
   const B = acct('blk', 'b@x.org');
   await setDoc(doc(fs(B), 'users/blk'), user('student', 'b@x.org', 'Bo'));
@@ -185,28 +213,79 @@ await t('teacher cannot read project code', no(getDoc(doc(fs(T), 'progress/stu/p
 }
 
 // ---------- Realtime Database ----------
-const room = (uid) => ({ host: uid, createdAt: { '.sv': 'timestamp' }, status: 'lobby', game: 'debug' });
-const open = (ctx, uid, code, slot) => update(ref(db(ctx)), { ['rooms/' + code]: room(uid), ['hosts/' + uid + '/' + slot]: code });
+const NOW = { '.sv': 'timestamp' };
+const room = (uid, more) => ({ host: uid, createdAt: NOW, status: 'lobby', game: 'debug', topics: 'loops', count: 5, perRound: 1, bonus: true, seed: 7, ...more });
+const open = (ctx, uid, code, slot, more) => update(ref(db(ctx)), { ['rooms/' + code]: room(uid, more), ['hosts/' + uid + '/' + slot]: code });
+const close = (ctx, uid, code, slot) => update(ref(db(ctx)), { ['rooms/' + code]: null, ['hosts/' + uid + '/' + slot]: null });
+const at = (ctx, path) => ref(db(ctx), path);
 await t('rtdb: guest cannot host', no(open(G, 'g1', 'GGGGG', 's1')));
 await t('rtdb: unverified cannot host', no(open(U, 'unv', 'UUUUU', 's1')));
-await t('rtdb: room without slot denied', no(set(ref(db(S), 'rooms/NOSLT'), room('stu'))));
+await t('rtdb: room without slot denied', no(set(at(S, 'rooms/NOSLT'), room('stu'))));
 await t('rtdb: student hosts room 1', ok(open(S, 'stu', 'AAAAA', 's1')));
 await t('rtdb: room 2', ok(open(S, 'stu', 'BBBBB', 's2')));
-await t('rtdb: room 3', ok(open(S, 'stu', 'CCCCC', 's3')));
+await t('rtdb: relay room 3', ok(open(S, 'stu', 'CCCCC', 's3', { game: 'relay', count: 1, challenge: 'r1', turnSeconds: 60 })));
 await t('rtdb: 4th room via used slot denied', no(open(S, 'stu', 'DDDDD', 's1')));
 await t('rtdb: 4th slot name denied', no(open(S, 'stu', 'DDDDD', 's4')));
-await t('rtdb: other user cannot edit room', no(update(ref(db(T), 'rooms/AAAAA'), { status: 'ended' })));
-await t('rtdb: cannot list all rooms', no(get(ref(db(S), 'rooms'))));
-await t('rtdb: guest joins as player', ok(set(ref(db(G), 'rooms/AAAAA/players/g1'), { name: 'Guest', online: true, joinedAt: 1 })));
-await t('rtdb: host ends room and clears slot', ok(update(ref(db(S)), { 'rooms/AAAAA/status': 'ended', 'hosts/stu/s1': null })));
-await t('rtdb: player cannot write to ended room', no(update(ref(db(G), 'rooms/AAAAA/players/g1'), { done: 1 })));
+await t('rtdb: cannot clear a slot and keep the room', no(set(at(S, 'hosts/stu/s1'), null)));
+await t('rtdb: cannot end a room to reuse its slot and keep it', no(update(ref(db(S)), { 'rooms/AAAAA/status': 'ended', 'hosts/stu/s1': null })));
+await t('rtdb: junk in a room denied', no(set(at(S, 'rooms/AAAAA/junk'), 'z')));
+await t('rtdb: long text in a room denied', no(set(at(S, 'rooms/AAAAA/topics'), 'z'.repeat(201))));
+await t('rtdb: other user cannot edit room', no(update(at(T, 'rooms/AAAAA'), { status: 'ended' })));
+await t('rtdb: cannot list all rooms', no(get(at(S, 'rooms'))));
+
+const guests = once((n) => guest(n));
+const player = (seat, more) => ({ name: 'Al', online: true, joinedAt: NOW, done: 0, solved: 0, penalty: 0, seat, ...more });
+const join = (uid, seat, code = 'AAAAA', more) => update(at(guests(uid), 'rooms/' + code), { ['players/' + uid]: player(seat, more), ['seats/' + seat]: uid });
+const play = (uid, changes) => update(at(guests(uid), 'rooms/AAAAA/players/' + uid), changes);
+await t('rtdb: guest joins with a seat', ok(join('p1', 's0')));
+await t('rtdb: joining without a seat denied', no(set(at(guests('p2'), 'rooms/AAAAA/players/p2'), { name: 'B', online: true })));
+await t('rtdb: taken seat denied', no(join('p2', 's0')));
+await t('rtdb: seat past the limit denied', no(join('p2', 's60')));
+await t('rtdb: last seat', ok(join('p2', 's59')));
+await t('rtdb: cannot hold two seats', no(set(at(guests('p1'), 'rooms/AAAAA/seats/s1'), 'p1')));
+await t('rtdb: cannot swap seats and keep the old one', no(join('p1', 's1')));
+await t('rtdb: cannot free the seat and stay', no(set(at(guests('p1'), 'rooms/AAAAA/seats/s0'), null)));
+await t('rtdb: cannot leave and keep the seat', no(set(at(guests('p1'), 'rooms/AAAAA/players/p1'), null)));
+await t('rtdb: cannot edit another player', no(update(at(guests('p2'), 'rooms/AAAAA/players/p1'), { name: 'bad' })));
+await t('rtdb: leaves with the seat', ok(update(at(guests('p2'), 'rooms/AAAAA'), { 'players/p2': null, 'seats/s59': null })));
+await t('rtdb: joins again', ok(join('p2', 's59')));
+const FINISH = { done: 5, solved: 5, penalty: 0, finished: 1, finishedAt: NOW };
+await t('rtdb: no score in the lobby', no(play('p1', { done: 1, solved: 1, penalty: 0 })));
+await t('rtdb: no finish in the lobby', no(play('p1', FINISH)));
+await t('rtdb: joining with a score denied', no(join('p3', 's3', 'AAAAA', { done: 5, solved: 5 })));
+await t('rtdb: host locks the game', ok(update(at(S, 'rooms/AAAAA'), { locked: true })));
+await t('rtdb: locked game takes no one new', no(join('p3', 's3')));
+await t('rtdb: a player already in can still come back', ok(play('p1', { name: 'Al', online: true })));
+await t('rtdb: host starts the game', ok(update(at(S, 'rooms/AAAAA'), { status: 'playing', startedAt: NOW, locked: false })));
+await t('rtdb: instant perfect score denied', no(play('p1', FINISH)));
+await t('rtdb: skipping a round is fine', ok(play('p2', { done: 1, solved: 0, penalty: 0 })));
+await new Promise((r) => setTimeout(r, 2200));
+await t('rtdb: a solved round counts', ok(play('p1', { done: 1, solved: 1, penalty: 0 })));
+await t('rtdb: more solved than done denied', no(play('p2', { done: 0, solved: 1 })));
+await t('rtdb: more rounds than the game has denied', no(play('p1', { done: 6 })));
+await t('rtdb: finishing early denied', no(play('p1', { finished: 1, finishedAt: NOW })));
+await t('rtdb: made-up finish time denied', no(play('p2', { done: 5, solved: 0, penalty: 0, finished: 1, finishedAt: 5 })));
+await t('rtdb: finishing with skips', ok(play('p2', { done: 5, solved: 0, penalty: 0, finished: 2000, finishedAt: NOW })));
+await t('rtdb: score is final after finishing', no(play('p2', { solved: 1 })));
+await t('rtdb: late joiner', ok(join('p3', 's3')));
+await t('rtdb: host removes a player and frees the seat', ok(update(at(S, 'rooms/AAAAA'), { 'banned/p3': true, 'players/p3': null, 'seats/s3': null })));
+await t('rtdb: removed player cannot rejoin', no(join('p3', 's3')));
+await t('rtdb: someone else can use that seat', ok(join('p4', 's3')));
+await t('rtdb: host ends the game', ok(update(at(S, 'rooms/AAAAA'), { status: 'ended', endedAt: NOW })));
+await t('rtdb: player cannot write to ended room', no(play('p1', { done: 2 })));
+await t('rtdb: play again with the same players', ok(update(at(S, 'rooms/AAAAA'), { status: 'lobby', startedAt: null, endedAt: null, seed: 9,
+  ...Object.fromEntries(['p1', 'p2', 'p4'].flatMap((u) => [['done', 0], ['solved', 0], ['penalty', 0], ['finished', null], ['finishedAt', null]].map(([k, v]) => [`players/${u}/${k}`, v]))) })));
+
+await t('rtdb: closing a room frees its slot', ok(close(S, 'stu', 'AAAAA', 's1')));
 await t('rtdb: slot reused', ok(open(S, 'stu', 'DDDDD', 's1')));
-await t('rtdb: ended room in slot can be replaced', ok((async () => { await update(ref(db(S)), { 'rooms/BBBBB/status': 'ended' }); await open(S, 'stu', 'EEEEE', 's2'); })()));
-await t('rtdb: host deletes room', ok(set(ref(db(S), 'rooms/CCCCC'), null)));
+await t('rtdb: swap a room for a new one in one step', ok(update(ref(db(S)), { 'rooms/BBBBB': null, 'rooms/EEEEE': room('stu'), 'hosts/stu/s2': 'EEEEE' })));
+await t('rtdb: host deletes room', ok(set(at(S, 'rooms/CCCCC'), null)));
 await t('rtdb: slot pointing to deleted room can be reused', ok(open(S, 'stu', 'FFFFF', 's3')));
 await t('rtdb: cannot steal existing room code', no(open(T, 'teach', 'FFFFF', 's1')));
-await t('rtdb: cannot point slot at others room', no(set(ref(db(T), 'hosts/teach/s1'), 'FFFFF')));
-await env.withSecurityRulesDisabled(c => set(ref(c.database(), 'blocked/teach'), true));
+await t('rtdb: cannot point slot at others room', no(set(at(T, 'hosts/teach/s1'), 'FFFFF')));
+await env.withSecurityRulesDisabled((c) => set(ref(c.database(), 'hosts/teach/s1'), 'FFFFF'));
+await t('rtdb: can clear a slot whose code someone else now has', ok(set(at(T, 'hosts/teach/s1'), null)));
+await env.withSecurityRulesDisabled((c) => set(ref(c.database(), 'blocked/teach'), true));
 await t('rtdb: blocked cannot host', no(open(T, 'teach', 'HHHHH', 's1')));
 
 console.log(`\n${pass} passed, ${fail} failed`);

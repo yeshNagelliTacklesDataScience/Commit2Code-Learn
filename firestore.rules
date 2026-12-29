@@ -47,6 +47,18 @@ service cloud.firestore {
         && (resource == null || request.resource.data.chars <= resource.data.chars);
     }
 
+    // The guided projects that can be saved. Add a project's id here when you add it
+    // to project-data.js, then publish these rules, or students' work on it won't save.
+    function projectIds() { return ['tictactoe']; }
+    // The short progress summary a teacher sees. {} is fine for a new member.
+    function validSummary(p) {
+      return p is map
+        && p.keys().hasOnly(['done', 'topic', 'exercises'])
+        && p.get('done', 0) is int && p.get('done', 0) >= 0 && p.get('done', 0) <= 100
+        && p.get('topic', '') is string && p.get('topic', '').size() <= 60
+        && p.get('exercises', {}) is map && p.get('exercises', {}).size() <= 100;
+    }
+
     // ---------- accounts ----------
     match /users/{uid} {
       allow get: if isSelf(uid) || isOwner();
@@ -79,13 +91,14 @@ service cloud.firestore {
       allow create, update: if isSelf(uid) && active() && (resource != null || hasAccount())
         && request.resource.data.keys().hasOnly(['exercises', 'updatedAt'])
         && request.resource.data.exercises is map
+        && request.resource.data.exercises.size() <= 100
         && request.resource.data.updatedAt == request.time;
       allow delete: if isSelf(uid);
 
       match /code/{exerciseId} {
         allow read: if isSelf(uid);
         allow create, update: if isSelf(uid) && active() && (resource != null || hasAccount())
-          && exerciseId.matches('^[A-Za-z0-9_-]{1,40}$')
+          && exerciseId.matches('^(e[1-9][0-9]?|playground)$')
           && request.resource.data.keys().hasOnly(['code', 'updatedAt'])
           && request.resource.data.code is string
           && request.resource.data.code.size() <= 20000
@@ -97,7 +110,7 @@ service cloud.firestore {
       match /projects/{projectId} {
         allow read: if isSelf(uid);
         allow create, update: if isSelf(uid) && active() && (resource != null || hasAccount())
-          && projectId.matches('^[A-Za-z0-9_-]{1,40}$')
+          && projectId in projectIds()
           && request.resource.data.keys().hasOnly(['code', 'hintsOpened', 'complete', 'completedAt', 'updatedAt'])
           && request.resource.data.code is string
           && request.resource.data.code.size() <= 50000
@@ -129,6 +142,9 @@ service cloud.firestore {
       allow read: if isSelf(uid);
       allow create, update: if isSelf(uid) && active() && (resource != null || hasAccount())
         && request.resource.data.keys().hasOnly(['gauntlet', 'daily', 'golf', 'updatedAt'])
+        && request.resource.data.get('gauntlet', {}) is map && request.resource.data.get('gauntlet', {}).size() <= 200
+        && request.resource.data.get('daily', {}) is map && request.resource.data.get('daily', {}).size() <= 10
+        && request.resource.data.get('golf', {}) is map && request.resource.data.get('golf', {}).size() <= 100
         && request.resource.data.updatedAt == request.time;
       allow delete: if isSelf(uid);
     }
@@ -143,7 +159,8 @@ service cloud.firestore {
     // ---------- classes ----------
     match /classes/{classId} {
       function isMember() {
-        return exists(/databases/$(database)/documents/classes/$(classId)/members/$(request.auth.uid));
+        return exists(/databases/$(database)/documents/classes/$(classId)/members/$(request.auth.uid))
+          && get(/databases/$(database)/documents/classes/$(classId)/members/$(request.auth.uid)).data.get('removed', false) == false;
       }
       allow get: if signedIn()
         && (resource.data.teacherUid == request.auth.uid || isOwner() || isMember());
@@ -179,14 +196,26 @@ service cloud.firestore {
           && request.resource.data.uid == memberUid
           && request.resource.data.joinCode == cls().joinCode
           && validName(request.resource.data.displayName)
-          && request.resource.data.joinedAt == request.time;
+          && validSummary(request.resource.data.progress)
+          && request.resource.data.joinedAt == request.time
+          && request.resource.data.updatedAt == request.time;
         // The student keeps their name and progress summary up to date.
-        allow update: if isSelf(memberUid) && active()
-          && onlyChanged(['displayName', 'progress', 'updatedAt'])
-          && validName(request.resource.data.displayName)
-          && request.resource.data.progress is map;
-        // The student leaves, or the teacher removes them.
-        allow delete: if isSelf(memberUid)
+        // Once removed, a student can't change this record, so they can't rejoin.
+        allow update: if (isSelf(memberUid) && active()
+                          && resource.data.get('removed', false) == false
+                          && onlyChanged(['displayName', 'progress', 'updatedAt'])
+                          && validName(request.resource.data.displayName)
+                          && validSummary(request.resource.data.progress)
+                          && request.resource.data.updatedAt == request.time)
+                      // The teacher removes a student. Their progress is erased from the class.
+                      || (active() && cls().teacherUid == request.auth.uid
+                          && onlyChanged(['removed', 'progress'])
+                          && request.resource.data.removed == true
+                          && request.resource.data.progress == {});
+        // The student leaves (a removed student only by deleting their account), or
+        // the teacher lets a removed student join again.
+        allow delete: if (isSelf(memberUid)
+                          && (resource.data.get('removed', false) == false || !existsAfter(usersPath(memberUid))))
           || (signedIn() && cls().teacherUid == request.auth.uid)
           || isOwner();
       }
@@ -196,7 +225,8 @@ service cloud.firestore {
     match /classes/{classId}/golf/{puzzleId}/entries/{uid} {
       function cls() { return get(/databases/$(database)/documents/classes/$(classId)).data; }
       function isMember() {
-        return exists(/databases/$(database)/documents/classes/$(classId)/members/$(request.auth.uid));
+        return exists(/databases/$(database)/documents/classes/$(classId)/members/$(request.auth.uid))
+          && get(/databases/$(database)/documents/classes/$(classId)/members/$(request.auth.uid)).data.get('removed', false) == false;
       }
       allow read: if signedIn() && (isMember() || cls().teacherUid == request.auth.uid || isOwner());
       allow create, update: if isSelf(uid) && active() && isMember() && validEntry(uid, puzzleId);
@@ -215,7 +245,8 @@ service cloud.firestore {
         && validCode(code)
         && request.resource.data.keys().hasOnly(['classId', 'teacherUid'])
         && request.resource.data.teacherUid == request.auth.uid
-        && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid;
+        && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.joinCode == code;
       allow delete: if signedIn() && resource.data.teacherUid == request.auth.uid;
     }
 

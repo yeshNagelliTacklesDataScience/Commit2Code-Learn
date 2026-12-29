@@ -8,6 +8,14 @@ const window = { C2C: {} };
 new Function('window', readFileSync(new URL('../project-data.js', import.meta.url), 'utf8'))(window);
 const { PROJECTS } = window.C2C;
 
+// Work on a project only saves if the security rules list its id.
+const allowed = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8').match(/function projectIds\(\) \{ return \[(.*?)\]/)[1];
+const unlisted = PROJECTS.filter((p) => !p.soon && !allowed.includes(`'${p.id}'`)).map((p) => p.id);
+if (unlisted.length) {
+  console.log('Add to projectIds() in firestore.rules, then publish the rules: ' + unlisted.join(', '));
+  process.exit(1);
+}
+
 // Works like a check in projects.js: answers come from a list, and asking for
 // one more than the list has ends the program.
 const RUNNER = `
